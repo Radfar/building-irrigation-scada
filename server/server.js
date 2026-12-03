@@ -8,7 +8,8 @@ console.log(
 const { startOpcua, stopOpcua, sendCommand, zone3, live } = require("./opcua");
 const zone02 = require('./drivers/micro800/zone02');
 const zone05 = require('./drivers/bacnet/zone05');
-const zone01 = require('./drivers/modbus/zone01');
+const zone01 = require('./drivers/simulation/zone01');
+const waterTank = require('./drivers/modbus/water-tank');
 const express = require("express");
 const cors = require("cors");
 const {
@@ -29,6 +30,7 @@ const PORT = 3000;
 //const staleSeconds = Number(process.env.ZONE4_STALE_SECONDS) || 300;
 
 zone01.start();
+waterTank.start();
 zone02.start();
 zone05.start();
 
@@ -53,8 +55,15 @@ app.post("/api/zone3/command", async (req, res) => {
 
 app.get('/api/zone02', (req, res) => res.json(zone02.getObservations()));
 
-// Zone 01 — Python water-process simulator over Modbus TCP
+// Zone 01 — independent irrigation-zone simulator
 app.get('/api/zone01', (req, res) => res.json(zone01.getSnapshot()));
+
+// Water Tank — independent Python process simulator over Modbus TCP
+app.get('/api/water-tank', (req, res) => res.json(waterTank.getSnapshot()));
+app.post('/api/water-tank/command', async (req, res) => {
+  try { const result = await waterTank.command(req.body.command); res.json({ ok: true, ...result }); }
+  catch (error) { res.status(error.status || 500).json({ ok: false, error: error.status ? error.message : 'Internal error' }); }
+});
 
 app.post('/api/zone01/command', async (req, res) => {
   try {
@@ -482,6 +491,7 @@ process.on("SIGINT", async () => {
         stopMqtt(),
         stopBrokerDiscovery(),
         zone01.stop(),
+        waterTank.stop(),
         zone02.stop(),
         zone05.stop()
     ]);

@@ -2022,30 +2022,19 @@
                         <div id="zone-filter-empty" class="zone-filter-empty" hidden>No zones match this filter. Select another view to see more zones.</div>
 
 
-                        <!-- ZONE 01 — Python water process simulator / Modbus TCP -->
+                        <!-- ZONE 01 — independent common irrigation-zone simulator -->
                         <div class="zone" data-zone="01" role="button" tabindex="0" aria-pressed="false">
-                            <div class="zone-head">
-                                <span class="zone-name">Zone 01 • Water Storage Tank</span>
-                                <span id="z1-status" class="status warn">CONNECTING</span>
-                            </div>
+                            <div class="zone-head"><span class="zone-name">Zone 01 • Irrigation Zone</span><span id="z1-status" class="status warn">CONNECTING</span></div>
                             <div class="zone-data">
-                                <div class="metric">Tank level<strong id="z1-tank">--</strong></div>
+                                <div class="metric">Soil moisture<strong id="z1-moisture">--</strong></div>
                                 <div class="metric">Flow<strong id="z1-flow">--</strong></div>
                                 <div class="metric">Valve<strong id="z1-valve">--</strong></div>
                             </div>
                             <div class="bar"><span id="z1-bar" style="width:0%"></span></div>
-                            <div class="zone-data">
-                                <div class="metric">Pump frequency<strong id="z1-frequency">--</strong></div>
-                                <div class="metric">Pump state<strong id="z1-pump">--</strong></div>
-                                <div class="metric">Mode<strong id="z1-mode">--</strong></div>
-                                <div class="metric">Operator STOP latch<strong id="z1-latch">--</strong></div>
-                            </div>
                             <div class="controls">
+                                <button id="z1-btn-auto" onclick="zone1ToggleMode()" disabled>AUTO</button>
                                 <button id="z1-btn-start" onclick="zone1Command('start')" disabled>Start</button>
                                 <button id="z1-btn-stop" onclick="zone1Command('stop')" disabled>Stop</button>
-                                <button id="z1-btn-mode" onclick="zone1ToggleMode()" disabled>--</button>
-                                <button id="z1-btn-reset" onclick="zone1Command('faultreset')" disabled>Reset</button>
-                                <button id="z1-btn-reenable" onclick="zone1Command('reenable')" disabled>Re-enable</button>
                             </div>
                         </div>
 
@@ -2614,12 +2603,12 @@
         </footer>
         </div>
 
-        <!-- WATER TANK PAGE: live Zone 01 process and operator interface -->
+        <!-- WATER TANK PAGE: independent legacy Python/Modbus simulator -->
         <div id="water-tank-page" hidden>
             <div class="page-title">
                 <div>
                     <h2>Water Tank</h2>
-                    <p>Zone 01 · Water storage and pump process · Python simulator / Modbus TCP</p>
+                    <p>Independent water storage and pump process · Python simulator / Modbus TCP</p>
                 </div>
                 <span id="wt-status" class="status no-data">NO DATA</span>
             </div>
@@ -2688,13 +2677,13 @@
                 <div class="card">
                     <div class="section-head"><h3>Pump & Process Control</h3><span class="kpi-label">Zone 01 commands</span></div>
                     <div class="detail-actions tank-actions">
-                        <button id="wt-btn-start" onclick="zone1Command('start')" disabled>▶ Start</button>
-                        <button id="wt-btn-stop" onclick="zone1Command('stop')" disabled>■ Stop</button>
-                        <button id="wt-btn-mode" onclick="zone1ToggleMode()" disabled>--</button>
-                        <button id="wt-btn-reset" onclick="zone1Command('faultreset')" disabled>Fault reset</button>
-                        <button id="wt-btn-reenable" onclick="zone1Command('reenable')" disabled>Re-enable</button>
+                        <button id="wt-btn-start" onclick="waterTankCommand('start')" disabled>▶ Start</button>
+                        <button id="wt-btn-stop" onclick="waterTankCommand('stop')" disabled>■ Stop</button>
+                        <button id="wt-btn-mode" onclick="waterTankToggleMode()" disabled>--</button>
+                        <button id="wt-btn-reset" onclick="waterTankCommand('faultreset')" disabled>Fault reset</button>
+                        <button id="wt-btn-reenable" onclick="waterTankCommand('reenable')" disabled>Re-enable</button>
                     </div>
-                    <p class="detail-hint">Commands are sent through the Zone 01 REST endpoint to the Node.js Modbus TCP driver and Python process simulator. Simulator interlocks and STOP-latch logic remain authoritative.</p>
+                    <p class="detail-hint">Commands are sent through the independent Water Tank REST endpoint to its Modbus TCP driver and Python process simulator. The Water Tank process remains separate from Zone 01.</p>
                 </div>
 
                 <div class="card">
@@ -2703,7 +2692,7 @@
                         <div class="detail-item"><span>Data quality</span><strong id="wt-quality">--</strong></div>
                         <div class="detail-item"><span>Controller / process source</span><strong>Python water-process simulator</strong></div>
                         <div class="detail-item"><span>Interface</span><strong>Node.js REST API → Modbus TCP</strong></div>
-                        <div class="detail-item"><span>Zone identity</span><strong>Zone 01 · Water Storage Tank</strong></div>
+                        <div class="detail-item"><span>Zone identity</span><strong>Water Tank · Independent process</strong></div>
                     </div>
                 </div>
             </div>
@@ -2985,6 +2974,7 @@
 <script src="js/zone02.js"></script>
 <script src="js/zone05.js"></script>
 <script src="js/zone01.js"></script>
+<script src="js/water-tank.js"></script>
 <script src="js/zone-protocol-labels.js"></script>
 <script src="js/hmi-ui.js"></script>
 </body>

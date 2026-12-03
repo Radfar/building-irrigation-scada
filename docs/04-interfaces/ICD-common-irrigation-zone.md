@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | ICD-IRR-001 |
 | Project | Industrial Water Management |
-| Revision | 0.1 |
+| Revision | 0.2 |
 | Status | Draft for Review |
 | Date | 2026-11-03 |
 | Owner | Project engineering |
@@ -35,10 +35,10 @@ The following catalogue is derived from the CODESYS reference function block. It
 
 | Logical signal | Direction | Type | Meaning | Notes |
 |---|---|---|---|---|
-| Command Start | Input | Boolean | Request zone start | Momentary request in reference |
-| Command Stop | Input | Boolean | Request zone stop | Momentary request in reference |
+| Command Start | Input | Boolean | Request zone start / clear STOP inhibit | Clears STOP latch; in MANUAL establishes manual demand. |
+| Command Stop | Input | Boolean | Stop zone and latch operator inhibit | Sets maintained STOP latch and clears manual demand. |
 | Command Fault Reset | Input | Boolean | Request fault reset | Momentary request in reference |
-| Auto | Input | Boolean | Select automatic mode | TRUE = Auto in reference |
+| Auto | Input | Boolean | Select automatic mode | Maintained mode selection; does not clear STOP latch. |
 | Simulation Enable | Input | Boolean | Enable simulation operation | Not necessarily applicable to physical implementation |
 
 ### 3.2 Process measurements and setpoints
@@ -169,14 +169,14 @@ For each implemented signal, verify:
 6. Reconcile each existing zone's actual mappings with the logical catalogue.
 7. Define how equipment-level telemetry relates to zone-level signals without conflating the two.
 
-## 10. Source references and limitations
+## 10. Agreed command semantics (Revision 0.2)\n\n- STOP sets `Z01_OPERATOR_STOP_LATCHED = TRUE` and clears manual demand.\n- While latched, RUNNING remains FALSE even when AUTO demand is TRUE.\n- START clears the STOP latch. In MANUAL it establishes manual demand; in AUTO automatic demand controls restart.\n- AUTO/MANUAL selection does not clear STOP. Faults and lost permissives override demand.\n\n`Z01_OPERATOR_STOP_LATCHED` is a required Zone 01 status point.\n\n## 11. Source references and limitations
 
 This draft is based on the CODESYS `FB_IrrigationZone` interface in the Testbed repository's `docs/canonical-irrigation-zone-logic.md`, observed tag names in the Web SCADA repository and the user's PostgreSQL query results.
 
 The catalogue is not yet verified against every PLC project, backend driver, API response, HMI binding or database migration. No controller or protocol selection is implied.
 
-## 11. Revision history
+## 12. Revision history
 
 | Revision | Date | Description |
 |---|---|---|
-| 0.1 | 2026-11-03 | Initial logical interface draft. |
+| 0.1 | 2026-11-03 | Initial logical interface draft. |\n| 0.2 | 2026-12-03 | Defined START and latched STOP command semantics. |

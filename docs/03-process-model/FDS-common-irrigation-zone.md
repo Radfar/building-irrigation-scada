@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | FDS-IRR-001 |
 | Project | Industrial Water Management |
-| Revision | 0.1 |
+| Revision | 0.2 |
 | Status | Draft for Review |
 | Date | 2026-11-03 |
 | Owner | Project engineering |
@@ -75,11 +75,11 @@ The reference implementation updates this demand independently from the final ru
 
 Manual mode accepts operator Start and Stop requests, subject to permissives and protective conditions.
 
-The exact behavior of a manual Start request, its retention, and mode transitions must be confirmed against all implementations.
+A Manual Start request establishes manual demand. Manual demand remains active until Stop, a mode change, or a protective condition removes the run permissive.
 
 ### 5.3 Mode transition
 
-The required behavior when changing between Auto and Manual has not yet been fully standardized. In particular, the project must decide whether a prior automatic demand is retained, recalculated, or reset when entering Auto.
+Selecting AUTO enables moisture-hysteresis demand. Selecting MANUAL clears manual demand and requires a fresh Start. Mode selection does not clear an operator STOP latch.
 
 ## 6. Commands and setpoints
 
@@ -93,7 +93,7 @@ The reference CODESYS function block contains the following command inputs:
 
 It also contains moisture low/high setpoints, simulated flow target and response rates, and a low-flow limit.
 
-The command interface must distinguish momentary requests from maintained mode selections. Exact command acknowledgment, pulse duration, edge detection and write-back behavior belong in the ICD and implementation specifications.
+Mode is a maintained selection. START clears the operator STOP latch; in MANUAL it also establishes manual demand. STOP sets a maintained operator inhibit and clears manual demand. In AUTO, START allows current automatic demand to determine operation.
 
 ## 7. Permissives and protective behavior
 
@@ -150,11 +150,11 @@ The reference exposes status concepts including:
 
 The precise definitions, latching behavior and relationships among these statuses must be standardized. A status name alone is not sufficient to establish equivalent semantics across zones.
 
-## 10. Open issues requiring engineering review
+## 10. Agreed control decision — latched operator STOP\n\nSTOP latches an operator inhibit in AUTO and MANUAL. While latched, the zone remains stopped even when moisture is below the low threshold and automatic demand remains active. START clears the latch; in AUTO the zone resumes only when automatic demand and permissives are true. A mode change alone never clears the latch.\n\n`RUN = DEMAND AND NOT OPERATOR_STOP_LATCHED AND PERMISSIVE`\n\nDEMAND is moisture hysteresis in AUTO or retained manual demand in MANUAL. Protective conditions always override demand.\n\n## 11. Open issues requiring engineering review
 
 | ID | Open issue | Why it matters |
 |---|---|---|
-| OI-001 | Define the exact Stop behavior in Auto mode. | The reference says Stop wins for the current scan, but the low-moisture demand may become active again on a later scan. |
+| OI-001 | Define the exact Stop behavior in Auto mode. **Resolved for the common model in Rev 0.2:** operator STOP remains latched until START. | The legacy reference says Stop wins for one scan; the common model now requires a maintained operator inhibit. |
 | OI-002 | Define whether low flow is an alarm, a diagnostic or a trip. | Current reference reports Low Flow and Flow OK but does not clearly latch a fault or stop the process for low flow. |
 | OI-003 | Define mode-transition behavior. | Prevents different implementations retaining or resetting demand inconsistently. |
 | OI-004 | Define canonical flow engineering units. | Existing database records show both L/min and gpm. |
@@ -163,7 +163,7 @@ The precise definitions, latching behavior and relationships among these statuse
 | OI-007 | Confirm which diagnostics are mandatory for every zone. | Existing zone tag coverage is not uniform. |
 | OI-008 | Define whether simulation faults and physical equipment faults share the same logical interface. | Keeps test controls distinct from real equipment status. |
 
-## 11. Verification approach
+## 12. Verification approach
 
 The common behavior should be verified using a shared test set, independent of implementation technology. The test specification should cover at least:
 
@@ -183,7 +183,7 @@ The common behavior should be verified using a shared test set, independent of i
 
 Expected results must be agreed before tests are marked as passed.
 
-## 12. Source references and limitations
+## 13. Source references and limitations
 
 The principal source for this draft is the Testbed repository's `docs/canonical-irrigation-zone-logic.md`, which contains a CODESYS Structured Text `FB_IrrigationZone` reference implementation and a wiring example.
 
@@ -191,8 +191,8 @@ The Testbed decisions log states that the Rockwell comparison program was added 
 
 **Do not use this draft as an approved implementation or commissioning specification.**
 
-## 13. Revision history
+## 14. Revision history
 
 | Revision | Date | Description |
 |---|---|---|
-| 0.1 | 2026-11-03 | Initial draft based on existing canonical CODESYS reference and current project observations. |
+| 0.1 | 2026-11-03 | Initial draft based on existing canonical CODESYS reference and current project observations. |\n| 0.2 | 2026-12-03 | Recorded latched operator STOP and START/mode semantics. |

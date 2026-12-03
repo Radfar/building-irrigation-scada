@@ -140,14 +140,13 @@ function getObservations() {
     P01_SPEED: ["pumpSpeed", "%"],
     P01_RUN_FEEDBACK: ["runFeedback", ""],
     P01_FAULT: ["pumpFault", ""],
-    Z01_OPERATOR_STOP_LATCHED: ["operatorStopLatched", ""],
     V01_POSITION: ["valvePosition", "%"]
   };
   return Object.entries(map).map(([tagName, [key, engineeringUnit]]) => ({
     tagName,
     value: state.values[key] ?? null,
     engineeringUnit,
-    sourceSystemId: "zone01-python-modbus-tcp",
+    sourceSystemId: "water-tank-python-modbus-tcp",
     protocol: "Modbus TCP",
     sourceTimestamp: null,
     receivedTimestamp: state.timestamp,
@@ -198,13 +197,13 @@ async function poll() {
     state.connected = true;
     state.timestamp = new Date().toISOString();
     state.error = null;
-    persistObservations("zone01-python-modbus-tcp", getObservations()).catch(error =>
-      console.error("[zone01-modbus] historian write failed:", error.message)
+    persistObservations("water-tank-python-modbus-tcp", getObservations()).catch(error =>
+      console.error("[water-tank-modbus] historian write failed:", error.message)
     );
   } catch (error) {
     state.connected = false;
     state.error = error.message;
-    console.warn("[zone01-modbus] poll failed:", error.message);
+    console.warn("[water-tank-modbus] poll failed:", error.message);
     client.close();
   } finally {
     polling = false;
@@ -214,7 +213,7 @@ async function poll() {
 
 async function command(name) {
   if (!state.connected) {
-    const error = new Error("Zone 01 Modbus device is not connected");
+    const error = new Error("Water Tank Modbus device is not connected");
     error.status = 503;
     throw error;
   }
@@ -230,7 +229,7 @@ async function command(name) {
   };
   const action = commands[String(name || "").toLowerCase()];
   if (!action) {
-    const error = new Error("Unsupported Zone 01 command");
+    const error = new Error("Unsupported Water Tank command");
     error.status = 400;
     throw error;
   }
@@ -248,7 +247,7 @@ function start() {
   if (!stopped) return;
   stopped = false;
   poll();
-  console.log(`[zone01-modbus] client configured for ${HOST}:${PORT}, unit ${UNIT_ID}`);
+  console.log(`[water-tank-modbus] client configured for ${HOST}:${PORT}, unit ${UNIT_ID}`);
 }
 
 function stop() {
@@ -263,5 +262,5 @@ module.exports = {
   stop,
   command,
   getObservations,
-  getSnapshot: () => ({ ...state, quality: state.connected ? "GOOD" : "BAD", protocol: "Modbus TCP", sourceSystemId: "zone01-python-modbus-tcp", values: { ...state.values } })
+  getSnapshot: () => ({ ...state, quality: state.connected ? "GOOD" : "BAD", protocol: "Modbus TCP", sourceSystemId: "water-tank-python-modbus-tcp", values: { ...state.values } })
 };
