@@ -65,7 +65,7 @@ The flow unit is deliberately marked TBD. Existing project records use both L/mi
 | Permissive | Output | Boolean | Conditions allow operation |
 | Flow OK | Output | Boolean | Flow validation status |
 | Process OK | Output | Boolean | Combined process status in reference |
-| Commanded | Output | Boolean | Run command is permitted in reference |
+| Commanded | Output | Boolean | Effective demand after STOP inhibit and before permissive evaluation |
 | Auto Active | Output | Boolean | Automatic control is active |
 | Manual | Output | Boolean | Manual mode indicator |
 | Low Flow | Output | Boolean | Low-flow condition |
