@@ -2,7 +2,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const meta = {
- "01":{name:"Water Storage Tank",controller:"Python water-process simulator",protocol:"Modbus TCP",extra:["z1-frequency","z1-pump","z1-mode","z1-latch"]},
+ "01":{name:"Irrigation Zone",controller:"Virtual irrigation device",protocol:"Modbus TCP",extra:[]},
  "02":{name:"Courtyard",controller:"Rockwell Micro850",protocol:"EtherNet/IP",extra:[]},
  "03":{name:"Roof Garden",controller:"CODESYS SoftPLC",protocol:"OPC UA",extra:[]},
  "04":{name:"East Garden",controller:"ESP8266 IoT edge",protocol:"MQTT / Node-RED",extra:["z4-node","z4-age"]},
@@ -40,7 +40,7 @@ function metric(label,value){return '<div class="detail-item"><span>'+label+'</s
 function zoneCategory(card){
  const badge=card.querySelector(".zone-head .status");
  const status=(badge?.textContent||"UNKNOWN").trim().toUpperCase();
- if(status==="RUNNING") return "active";
+ if(["RUNNING","IRRIGATING"].includes(status)) return "active";
  if(["STANDBY","STOPPED","IDLE"].includes(status)) return "standby";
  return "attention";
 }
@@ -74,12 +74,26 @@ function render(){
  $("detail-subtitle").textContent=m.controller+" · "+m.protocol+" · Live overview and available diagnostics";
  const vals=[
   ["Process / Communication state",status||"UNKNOWN"],
-  [selected==="01"?"Tank level":"Moisture",selected==="01"?textValue("z1-tank"):textValue("z"+num+"-moisture",selected==="06"?"52%":"N/A")],
+  ["Moisture",textValue("z"+num+"-moisture",selected==="06"?"52%":"N/A")],
   ["Flow",textValue("z"+num+"-flow",selected==="06"?"0 L/min":"N/A")],
   ["Valve",textValue("z"+num+"-valve",selected==="06"?"0%":"N/A")]
  ];
+ if(selected==="01"){
+  const v=window.zone01Snapshot?.values;
+  if(v){
+   vals.push(
+    ["Operator STOP latch",v.operatorStopLatched?"ACTIVE":"INACTIVE"],
+    ["Automatic demand",v.autoDemand?"ACTIVE":"INACTIVE"],
+    ["Process permissive",v.permissive?"OK":"NOT OK"],
+    ["Fault",v.fault?"ACTIVE":"CLEAR"],
+    ["Data quality",window.zone01Snapshot.quality||"UNKNOWN"]
+   );
+  }else{
+   vals.push(["Operator STOP latch","N/A"],["Automatic demand","N/A"],["Process permissive","N/A"],["Fault","N/A"],["Data quality","NO DATA"]);
+  }
+ }
  m.extra.forEach(id=>{
-  const labels={"z1-frequency":"Pump frequency","z1-pump":"Pump state","z1-mode":"Operating mode","z1-latch":"Operator STOP latch","z4-node":"Edge node","z4-age":"Last reading","z5-tank":"Tank level","z5-pump":"Pump state","z5-mode":"Operating mode"};
+  const labels={"z4-node":"Edge node","z4-age":"Last reading","z5-tank":"Tank level","z5-pump":"Pump state","z5-mode":"Operating mode"};
   vals.push([labels[id],textValue(id)]);
  });
  $("detail-grid").innerHTML=vals.map(v=>metric(v[0],v[1])).join("");
@@ -100,7 +114,14 @@ function render(){
  }).join("");
  $("detail-hint").textContent=items.length?
   "Commands use the existing zone-specific API and driver. Local PLC/device interlocks remain authoritative.":
-  (selected==="01"?"Live process values and operator requests use the Python water-process simulator through Modbus TCP. Process interlocks are evaluated by the simulator.":"Demonstration placeholder: no live controller connection or operator command is configured for this zone.");
+  (selected==="01"?"Independent Modbus TCP irrigation-zone simulator. STOP is latched until START; mode changes do not clear the latch.":"Demonstration placeholder: no live controller connection or operator command is configured for this zone.");
+ const legend=$("detail-status-legend");
+ if(legend){
+  legend.hidden=selected!=="01";
+  legend.innerHTML=selected==="01"?[
+   ["running","Running"],["standby","Standby"],["operator-stop","Operator STOP"],["fault","Fault"],["no-data","No data / communication"]
+  ].map(([kind,label])=>'<span class="status-legend-item"><i class="status-legend-dot '+kind+'"></i>'+label+'</span>').join(""):"";
+ }
  document.querySelectorAll(".zone[data-zone]").forEach(card=>{
   const active=card.dataset.zone===selected;card.classList.toggle("is-selected",active);card.setAttribute("aria-pressed",String(active));
  });

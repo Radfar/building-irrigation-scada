@@ -1,41 +1,50 @@
 # Engineering Documentation
 
-This directory contains the controlled engineering documentation for the Industrial Water Management project.
+This index is the entry point for engineering documentation in the Industrial Water Management repository. It distinguishes project intent, draft requirements, implementation evidence and historical material. A document's presence in Git does not make it an approved specification.
 
-The documentation is organized around the system requirements and design, not around a particular PLC vendor or communication protocol.
+## Start here
 
-## Document hierarchy
+1. Read the [project architecture and six-zone status register](01-project/zone-architecture-and-status.md).
+2. Review the [common irrigation-zone FDS](03-process-model/FDS-common-irrigation-zone.md) for intended process behavior.
+3. Review the [common irrigation-zone ICD](04-interfaces/ICD-common-irrigation-zone.md) for logical signals and interface boundaries.
+4. Check [current implementation findings](current-implementation.md) and [test evidence](testing/README.md) before assuming a requirement is implemented or verified.
 
-| Document | Purpose | Authority |
+## Document register
+
+| Document | Purpose | Status / authority |
 |---|---|---|
-| Project scope and objectives | Defines project boundaries and goals | Project-level |
-| Functional Design Specification (FDS) | Defines required process behavior | Functional/process authority |
-| Interface Control Document (ICD) | Defines information exchanged across component boundaries | Interface authority |
-| Architecture documents | Describe system structure and deployment | Architecture authority |
-| Database and historian specifications | Define persistence, tag registry and history behavior | Data authority |
-| Vendor/zone implementation documents | Explain how an implementation realizes the common design | Implementation evidence |
-| Test specifications and records | Define and record verification | Verification evidence |
-| Architecture Decision Records (ADRs) | Record significant decisions and their rationale | Decision history |
+| [Zone architecture and status](01-project/zone-architecture-and-status.md) | Six-zone target, implementation state and Water Tank boundary | Project architecture register; status snapshot |
+| [Common irrigation-zone FDS](03-process-model/FDS-common-irrigation-zone.md) | Vendor-neutral process behavior | Draft for Review; not approved |
+| [Common irrigation-zone ICD](04-interfaces/ICD-common-irrigation-zone.md) | Logical signals, directions and interface rules | Draft for Review; not approved |
+| [Historian](HISTORIAN.md) | PostgreSQL historian design and operating notes | Implementation documentation; verify against live schema |
+| [Current implementation review](current-implementation.md) | Source-based observations and design findings | Review note; not a normative specification |
+| [Learning journal](learning-journal.md) | Engineering learning notes and investigation history | Informational; not normative |
+| [Zone04 MQTT broker discovery](zone04-mqtt-broker-discovery.md) | Zone04 discovery behavior and network requirements | Zone-specific implementation note |
+| [Zone02 validation record](testing/zone02-moisture-control-validation.md) | Recorded Zone02 moisture-control test | Test evidence for the stated simulator setup only |
+| [Document control](standards/document-control.md) | Status, revision and evidence conventions | Draft project documentation standard |
+| [Media index](media/README.md) | Screenshots and demonstration evidence | Supporting media |
 
-## Working principles
+## Contract folder — historical and proposed documents
 
-1. **One source of truth:** approved common process requirements are maintained in this repository.
-2. **Vendor neutrality:** the FDS describes required behavior without requiring a specific PLC, runtime, programming language or protocol.
-3. **Separate behavior from transport:** the ICD first defines logical signals and semantics. Protocol-specific mappings are documented separately and only when selected and verified.
-4. **Traceability:** requirements should have identifiers and link to implementation and test evidence.
-5. **Evidence over assumption:** distinguish verified behavior, design decisions, open questions and proposed behavior.
-6. **No silent changes:** changes to approved requirements or interfaces must be reviewed and recorded.
-7. **Status is explicit:** Draft, In Review, Approved, Superseded or Archived.
+The `contract/` folder currently contains documents from earlier iterations. They are **not a parallel source of truth**:
 
-## Initial document set
+- `common-foundation-contract-v0.2.md`: historical draft; useful for design history, but not approved and not the current implementation specification.
+- `PLC_INTEGRATION_CONTRACT.md`: legacy reduced `ZX_*` contract; superseded by the common FDS/ICD drafting process.
+- `common_contract.md`: archived generated-workspace note; not an engineering contract.
+- `api-contract.md`: proposed API target; explicitly not a complete description of current endpoint behavior.
 
-- [Common Irrigation Zone — Functional Design Specification](03-process-model/FDS-common-irrigation-zone.md)
-- [Common Irrigation Zone — Interface Control Document](04-interfaces/ICD-common-irrigation-zone.md)
-- [Document control and revision rules](standards/document-control.md)
+Do not generate or restore the legacy contract. `generate_contract.py` has been retired because it overwrote the legacy PLC contract with an incomplete tag list.
 
-These initial specifications are **Draft for Review**. They are not yet approved as the final common contract. The current CODESYS reference and other zone implementations must be reconciled before approval.
+## Evidence and authority rules
 
-## Planned organization
+- **Approved** requirements are the normative project baseline.
+- **Draft / In Review** documents are proposals and must not be treated as approved requirements.
+- **Implemented, not verified** means code exists but acceptance evidence is missing.
+- **Verified** requires traceable source inspection, reproducible test evidence or observed runtime behavior.
+- Simulator tests do not establish physical commissioning, sensor calibration or safety certification.
+- Protocol-specific names and register/object mappings do not redefine the vendor-neutral process semantics.
+
+## Intended document organization
 
 ```text
 docs/
@@ -54,4 +63,9 @@ docs/
 └── media/
 ```
 
-Directories will be populated as existing material is audited and assigned to the correct document. Empty directories and speculative documents are intentionally avoided.
+Only create a folder when there is real material to place in it. Avoid empty folders and duplicate specifications.
+
+
+## Zone01 Modbus TCP map
+
+See [`04-interfaces/zone01-modbus-map.md`](04-interfaces/zone01-modbus-map.md) for the current simulator address map and command semantics.
