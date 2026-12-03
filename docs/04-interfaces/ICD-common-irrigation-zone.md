@@ -6,7 +6,7 @@
 | Project | Industrial Water Management |
 | Revision | 0.2 |
 | Status | Draft for Review |
-| Date | 2026-11-03 |
+| Date | 2026-12-03 |
 | Owner | Project engineering |
 | Related document | [FDS-IRR-001 — Common Irrigation Zone](../03-process-model/FDS-common-irrigation-zone.md) |
 
@@ -169,7 +169,16 @@ For each implemented signal, verify:
 6. Reconcile each existing zone's actual mappings with the logical catalogue.
 7. Define how equipment-level telemetry relates to zone-level signals without conflating the two.
 
-## 10. Agreed command semantics (Revision 0.2)\n\n- STOP sets `Z01_OPERATOR_STOP_LATCHED = TRUE` and clears manual demand.\n- While latched, RUNNING remains FALSE even when AUTO demand is TRUE.\n- START clears the STOP latch. In MANUAL it establishes manual demand; in AUTO automatic demand controls restart.\n- AUTO/MANUAL selection does not clear STOP. Faults and lost permissives override demand.\n\n`Z01_OPERATOR_STOP_LATCHED` is a required Zone 01 status point.\n\n## 11. Source references and limitations
+## 10. Agreed command semantics (Revision 0.2)
+
+- STOP sets `Z01_OPERATOR_STOP_LATCHED = TRUE` and clears manual demand.
+- While latched, RUNNING remains FALSE even when AUTO demand is TRUE.
+- START clears the STOP latch. In MANUAL it establishes manual demand; in AUTO automatic demand controls restart.
+- AUTO/MANUAL selection does not clear STOP. Faults and lost permissives override demand.
+
+`Z01_OPERATOR_STOP_LATCHED` is a required Zone 01 status point.
+
+## 11. Source references and limitations
 
 This draft is based on the CODESYS `FB_IrrigationZone` interface in the Testbed repository's `docs/canonical-irrigation-zone-logic.md`, observed tag names in the Web SCADA repository and the user's PostgreSQL query results.
 
@@ -179,4 +188,5 @@ The catalogue is not yet verified against every PLC project, backend driver, API
 
 | Revision | Date | Description |
 |---|---|---|
-| 0.1 | 2026-11-03 | Initial logical interface draft. |\n| 0.2 | 2026-12-03 | Defined START and latched STOP command semantics. |
+| 0.1 | 2026-11-03 | Initial logical interface draft. |
+| 0.2 | 2026-12-03 | Defined START and latched STOP command semantics. |
