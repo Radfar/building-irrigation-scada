@@ -1,6 +1,6 @@
 const net=require("node:net");
 const {createZone01Simulator}=require("./zone01-process");
-const HOST=process.env.ZONE01_MODBUS_HOST||"127.0.0.1";
+const HOST=process.env.ZONE01_MODBUS_BIND_HOST||"127.0.0.1";
 const PORT=Number(process.env.ZONE01_MODBUS_PORT||1503);
 const UNIT=Number(process.env.ZONE01_MODBUS_UNIT_ID||1);
 const TICK=Number(process.env.ZONE01_SIM_TICK_MS||100);
