@@ -27,7 +27,7 @@ The browser HMI communicates with the backend API. Industrial protocols are hand
 
 | Zone | Intended role | Target technology / interface | Repository evidence at baseline | Status |
 |---|---|---|---|---|
-| Zone01 | Common irrigation-zone process, independently simulated | Independent Modbus TCP device simulator / Node.js Modbus client | `server/simulators/modbus/zone01-device.js`; `server/drivers/modbus/zone01.js`; `js/zone01.js`; `/api/zone01`; common historian observations | Implemented on feature branch; local runtime, tests and historian validation pending |
+| Zone01 | Common irrigation-zone process, independently simulated | Independent Modbus TCP device simulator / Node.js Modbus client | `server/simulators/modbus/zone01-device.js`; `server/drivers/modbus/zone01.js`; `js/zone01.js`; `/api/zone01`; common historian observations | Implemented on feature branch; process-model unit tests pass; Modbus/API/HMI runtime and historian validation pending |
 | Zone02 | PLC-based irrigation zone | Rockwell Micro850 / EtherNet/IP | `server/drivers/micro800/zone02.js`; CCW-related test assets | Driver code present; runtime verification is environment-dependent |
 | Zone03 | SoftPLC irrigation zone | CODESYS / OPC UA | `server/opcua.js`; `PLC/Codesys/Zone03/` reference sources | Integration code and reference sources present; committed ST is not proof of a verified native CODESYS project |
 | Zone04 | Edge/IoT irrigation telemetry | ESP8266 / MQTT | `server/mqtt.js`, `server/zone04.js`, broker discovery note | Integration code present; physical sensor/actuator scope must be described accurately |
