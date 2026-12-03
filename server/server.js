@@ -8,7 +8,8 @@ console.log(
 const { startOpcua, stopOpcua, sendCommand, zone3, live } = require("./opcua");
 const zone02 = require('./drivers/micro800/zone02');
 const zone05 = require('./drivers/bacnet/zone05');
-const zone01 = require('./drivers/simulation/zone01');
+const zone01 = require('./drivers/modbus/zone01');
+const zone01Device = require('./simulators/modbus/zone01-device');
 const waterTank = require('./drivers/modbus/water-tank');
 const express = require("express");
 const cors = require("cors");
@@ -29,7 +30,7 @@ const app = express();
 const PORT = 3000;
 //const staleSeconds = Number(process.env.ZONE4_STALE_SECONDS) || 300;
 
-zone01.start();
+zone01Device.start().then(() => zone01.start()).catch(error => console.error('[zone01-modbus-device] start failed:', error.message));
 waterTank.start();
 zone02.start();
 zone05.start();
@@ -491,6 +492,7 @@ process.on("SIGINT", async () => {
         stopMqtt(),
         stopBrokerDiscovery(),
         zone01.stop(),
+        zone01Device.stop(),
         waterTank.stop(),
         zone02.stop(),
         zone05.stop()

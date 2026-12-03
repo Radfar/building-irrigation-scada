@@ -41,7 +41,7 @@ The Water Tank simulator is a separate process demonstration and is **not Zone01
 
 | Zone | Target technology / interface | Status at this branch baseline |
 |---|---|---|
-| 01 | Independent Node.js irrigation-zone simulator with common zone behavior | **Implemented on feature branch; local runtime and historian validation pending.** |
+| 01 | Independent irrigation-zone simulator with Modbus TCP interface and common zone behavior | **Implemented on feature branch; local runtime and historian validation pending.** |
 | 02 | Rockwell Micro850 / EtherNet/IP | Driver and integration code exist. |
 | 03 | CODESYS SoftPLC / OPC UA | Driver and PLC reference material exist. The committed ST files are reference material, not proof of a currently verified native project. |
 | 04 | ESP8266 IoT Edge / MQTT | MQTT integration and broker discovery code exist. |
@@ -54,7 +54,7 @@ See [the zone architecture and status register](docs/01-project/zone-architectur
 
 The Python Water Tank process simulator models a tank, pump, valve and flow process over Modbus TCP. It is not part of the six-zone irrigation comparison. Preserve its process model and detailed HMI page; do not make the new Zone01 simulator depend on its registers, process state or commands.
 
-On feature branch `feature/zone01-common-contract-finalization`, the Water Tank page now uses its own `js/water-tank.js`, `/api/water-tank` route and Modbus driver. Zone01 uses a separate in-process simulator, `js/zone01.js`, `/api/zone01`, and its own historian observations. Runtime validation is still pending.
+On feature branch `feature/zone01-common-contract-finalization`, the Water Tank page now uses its own `js/water-tank.js`, `/api/water-tank` route and Modbus driver. Zone01 uses a separate Modbus TCP device simulator on port 1503, a Node.js Modbus client/driver, `js/zone01.js`, `/api/zone01`, and its own historian observations. Runtime validation is still pending.
 
 ## Technology stack
 

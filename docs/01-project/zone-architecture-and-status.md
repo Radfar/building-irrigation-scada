@@ -27,7 +27,7 @@ The browser HMI communicates with the backend API. Industrial protocols are hand
 
 | Zone | Intended role | Target technology / interface | Repository evidence at baseline | Status |
 |---|---|---|---|---|
-| Zone01 | Common irrigation-zone process, independently simulated | Node.js in-process simulator / REST API | `server/drivers/simulation/zone01.js`; `js/zone01.js`; `/api/zone01`; common historian observations | Implemented on feature branch; local runtime, tests and historian validation pending |
+| Zone01 | Common irrigation-zone process, independently simulated | Independent Modbus TCP device simulator / Node.js Modbus client | `server/simulators/modbus/zone01-device.js`; `server/drivers/modbus/zone01.js`; `js/zone01.js`; `/api/zone01`; common historian observations | Implemented on feature branch; local runtime, tests and historian validation pending |
 | Zone02 | PLC-based irrigation zone | Rockwell Micro850 / EtherNet/IP | `server/drivers/micro800/zone02.js`; CCW-related test assets | Driver code present; runtime verification is environment-dependent |
 | Zone03 | SoftPLC irrigation zone | CODESYS / OPC UA | `server/opcua.js`; `PLC/Codesys/Zone03/` reference sources | Integration code and reference sources present; committed ST is not proof of a verified native CODESYS project |
 | Zone04 | Edge/IoT irrigation telemetry | ESP8266 / MQTT | `server/mqtt.js`, `server/zone04.js`, broker discovery note | Integration code present; physical sensor/actuator scope must be described accurately |
@@ -42,9 +42,9 @@ The Water Tank process simulator is a separate demonstration. It models tank lev
 
 At the original baseline commit, the separation was incomplete. The feature branch now implements the separation:
 
-- Zone01 now uses `server/drivers/simulation/zone01.js`, `js/zone01.js` and `/api/zone01`.
+- Zone01 now uses an independent Modbus TCP device simulator on port 1503 (`server/simulators/modbus/zone01-device.js`) and its own Modbus TCP client/driver (`server/drivers/modbus/zone01.js`), plus `js/zone01.js` and `/api/zone01`.
 - The Water Tank uses `server/drivers/modbus/water-tank.js`, `js/water-tank.js` and `/api/water-tank`.
-- Zone01 no longer reads or writes Water Tank Modbus registers or process state.
+- Zone01 uses a separate Modbus TCP endpoint (default port 1503); the Water Tank retains its own endpoint (default port 1502). Zone01 does not read or write Water Tank registers or process state.
 - The previous `server/drivers/modbus/zone01.js` path has been retired.
 - The Water Tank Python simulator itself has not been modified. It still requires its own process to be running for live values.
 
