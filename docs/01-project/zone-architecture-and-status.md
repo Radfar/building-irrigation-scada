@@ -45,7 +45,7 @@ At the original baseline commit, the separation was incomplete. The feature bran
 - Zone01 now uses an independent Modbus TCP device simulator on port 1503 (`server/simulators/modbus/zone01-device.js`) and its own Modbus TCP client/driver (`server/drivers/modbus/zone01.js`), plus `js/zone01.js` and `/api/zone01`.
 - The Water Tank uses `server/drivers/modbus/water-tank.js`, `js/water-tank.js` and `/api/water-tank`.
 - Zone01 uses a separate Modbus TCP endpoint (default port 1503); the Water Tank retains its own endpoint (default port 1502). Zone01 does not read or write Water Tank registers or process state.
-- Configuration is isolated: Zone01 uses `ZONE01_MODBUS_HOST`, `ZONE01_MODBUS_PORT`, `ZONE01_MODBUS_UNIT_ID` and `ZONE01_MODBUS_POLL_MS`; Water Tank uses the corresponding `WATER_TANK_MODBUS_*` variables, including `WATER_TANK_MODBUS_TIMEOUT_MS`. Move any existing Water Tank-specific `ZONE01_MODBUS_*` entries in a local `.env` file to the `WATER_TANK_MODBUS_*` names.
+- Configuration is isolated: the Zone01 simulator binds with `ZONE01_MODBUS_BIND_HOST` (default `127.0.0.1`), while its SCADA client connects using `ZONE01_MODBUS_HOST`, `ZONE01_MODBUS_PORT`, `ZONE01_MODBUS_UNIT_ID` and `ZONE01_MODBUS_POLL_MS`. Water Tank uses the corresponding `WATER_TANK_MODBUS_*` variables, including `WATER_TANK_MODBUS_TIMEOUT_MS`. Move any existing Water Tank-specific `ZONE01_MODBUS_*` entries in a local `.env` file to the `WATER_TANK_MODBUS_*` names.
 - The previous `server/drivers/modbus/zone01.js` path has been retired.
 - The Water Tank Python simulator itself has not been modified. It still requires its own process to be running for live values.
 
