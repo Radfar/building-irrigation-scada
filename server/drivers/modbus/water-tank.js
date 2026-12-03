@@ -1,11 +1,11 @@
 const net = require("node:net");
 const { persistObservations } = require("../../historian/historian");
 
-const HOST = process.env.ZONE01_MODBUS_HOST || "127.0.0.1";
-const PORT = Number(process.env.ZONE01_MODBUS_PORT || 1502);
-const UNIT_ID = Number(process.env.ZONE01_MODBUS_UNIT_ID || 1);
-const POLL_MS = Number(process.env.ZONE01_MODBUS_POLL_MS || 1000);
-const TIMEOUT_MS = Number(process.env.ZONE01_MODBUS_TIMEOUT_MS || 2000);
+const HOST = process.env.WATER_TANK_MODBUS_HOST || "127.0.0.1";
+const PORT = Number(process.env.WATER_TANK_MODBUS_PORT || 1502);
+const UNIT_ID = Number(process.env.WATER_TANK_MODBUS_UNIT_ID || 1);
+const POLL_MS = Number(process.env.WATER_TANK_MODBUS_POLL_MS || 1000);
+const TIMEOUT_MS = Number(process.env.WATER_TANK_MODBUS_TIMEOUT_MS || 2000);
 
 class ModbusTcpClient {
   constructor() {
