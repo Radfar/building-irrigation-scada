@@ -1678,6 +1678,14 @@
         .detail-actions { display:flex;flex-wrap:wrap;gap:7px;margin-top:13px; }
         .detail-actions button { flex:1 1 72px;font-size:10px;padding:8px 9px; }
         .detail-hint { color:var(--muted);font-size:9px;line-height:1.5;margin-top:10px; }
+        .status-legend { display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border); }
+        .status-legend-item { display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:9px; }
+        .status-legend-dot { width:7px;height:7px;border-radius:50%;display:inline-block; }
+        .status-legend-dot.running { background:var(--green); }
+        .status-legend-dot.standby { background:#91a0b8; }
+        .status-legend-dot.operator-stop { background:var(--yellow); }
+        .status-legend-dot.fault { background:var(--red); }
+        .status-legend-dot.no-data { background:#77869b; }
         @media(max-width:900px){.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
         @media(max-width:700px){header{padding:0 14px;gap:10px}.top-status{gap:9px}.theme-toggle{padding:7px 8px}.content{padding:15px}}
 
@@ -2024,17 +2032,20 @@
 
                         <!-- ZONE 01 — independent common irrigation-zone simulator -->
                         <div class="zone" data-zone="01" role="button" tabindex="0" aria-pressed="false">
-                            <div class="zone-head"><span class="zone-name">Zone 01 • Irrigation Zone</span><span id="z1-status" class="status warn">CONNECTING</span></div>
+                            <div class="zone-head">
+                                <span class="zone-name">Zone 01 • Irrigation Zone</span>
+                                <span id="z1-status" class="status no-data">NO DATA</span>
+                            </div>
                             <div class="zone-data">
-                                <div class="metric">Soil moisture<strong id="z1-moisture">--</strong></div>
+                                <div class="metric">Moisture<strong id="z1-moisture">--</strong></div>
                                 <div class="metric">Flow<strong id="z1-flow">--</strong></div>
                                 <div class="metric">Valve<strong id="z1-valve">--</strong></div>
                             </div>
                             <div class="bar"><span id="z1-bar" style="width:0%"></span></div>
                             <div class="controls">
-                                <button id="z1-btn-auto" onclick="zone1ToggleMode()" disabled>AUTO</button>
                                 <button id="z1-btn-start" onclick="zone1Command('start')" disabled>Start</button>
                                 <button id="z1-btn-stop" onclick="zone1Command('stop')" disabled>Stop</button>
+                                <button id="z1-btn-auto" onclick="zone1ToggleMode()" disabled>--</button>
                             </div>
                         </div>
 
@@ -2314,6 +2325,7 @@
                     <p class="detail-intro" id="detail-subtitle">Select a zone card to inspect its controller, protocol and process values.</p>
                     <div class="detail-grid" id="detail-grid"></div><div class="detail-actions" id="detail-actions"></div>
                     <div class="detail-hint" id="detail-hint">Selecting a zone only opens its details. It does not issue a process command.</div>
+                    <div class="status-legend" id="detail-status-legend" hidden aria-label="Zone 01 status color legend"></div>
                 </div>
 
                 <!-- =================================================
