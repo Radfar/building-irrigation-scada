@@ -4,10 +4,10 @@
 |---|---|
 | Test ID | Z01-UT-001 |
 | Date executed | 2026-12-03 |
-| Result | **PASS — 6 tests passed** |
+| Result | **PASS — 6 unit tests plus Modbus TCP device/driver smoke tests passed** |
 | Runtime | Node.js v22.16.0 |
 | Source | `server/simulators/modbus/zone01-process.js` and `tests/zone01/zone01.test.js` from the feature branch |
-| Execution scope | Isolated review harness using the exact branch source files; not a full repository or application runtime test |
+| Execution scope | Isolated Node.js review harness using exact branch source files; historian persistence was stubbed for the driver smoke test |
 
 ## Executed cases
 
@@ -20,11 +20,14 @@
 | Fault inhibits running; reset is rejected while cause remains active | PASS |
 | AUTO/MANUAL mode change does not clear STOP latch | PASS |
 
+## Additional Modbus TCP smoke test
+
+The simulator and Zone01 driver were started together in an isolated Node.js harness on a local test port. The smoke test passed connection establishment, polling, `GOOD` data quality, STOP/START command handling, STOP-latch feedback, and historian observation mapping. A direct Modbus client also exercised FC01, FC02, FC03, FC04, FC05 and FC06. The historian persistence function was stubbed; no PostgreSQL database was used.
+
 ## Limitations
 
-This record verifies the Zone01 process-model unit tests only. It does **not** verify:
+These checks verify the process model and local Modbus simulator/driver path only. They do **not** verify:
 
-- Modbus TCP device/client interoperability or all six function codes;
 - Node.js/Express API startup and command routes;
 - browser HMI behavior;
 - PostgreSQL migration execution or historian persistence;
