@@ -41,7 +41,7 @@ The Water Tank simulator is a separate process demonstration and is **not Zone01
 
 | Zone | Target technology / interface | Status at this branch baseline |
 |---|---|---|
-| 01 | Independent irrigation-zone simulator with Modbus TCP interface and common zone behavior | **Implemented on feature branch; local runtime and historian validation pending.** |
+| 01 | Independent irrigation-zone simulator with Modbus TCP interface and common zone behavior | **Implemented on feature branch; process-model unit tests pass; local Modbus/API/HMI runtime and historian validation pending.** |
 | 02 | Rockwell Micro850 / EtherNet/IP | Driver and integration code exist. |
 | 03 | CODESYS SoftPLC / OPC UA | Driver and PLC reference material exist. The committed ST files are reference material, not proof of a currently verified native project. |
 | 04 | ESP8266 IoT Edge / MQTT | MQTT integration and broker discovery code exist. |
@@ -76,7 +76,7 @@ Start with the [engineering documentation index](docs/README.md).
 - [Common irrigation-zone ICD — Draft for Review](docs/04-interfaces/ICD-common-irrigation-zone.md)
 - [Current implementation review](docs/current-implementation.md) — source-based review; check its scope and date before relying on it
 - [Historian documentation](docs/HISTORIAN.md)
-- [Testing and evidence](docs/testing/README.md)
+- [Testing and evidence](docs/testing/README.md) — includes the Zone01 process-model unit-test record
 - [Document control rules](docs/standards/document-control.md)
 
 The FDS and ICD remain drafts. They must be reconciled with the active implementations and the unresolved process decisions before being approved as the common contract.
