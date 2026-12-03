@@ -2,7 +2,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const meta = {
- "01":{name:"Irrigation Zone",controller:"Node.js process simulator",protocol:"Internal simulation",extra:[]},
+ "01":{name:"Irrigation Zone",controller:"Node.js process simulator",protocol:"Modbus TCP",extra:[]},
  "02":{name:"Courtyard",controller:"Rockwell Micro850",protocol:"EtherNet/IP",extra:[]},
  "03":{name:"Roof Garden",controller:"CODESYS SoftPLC",protocol:"OPC UA",extra:[]},
  "04":{name:"East Garden",controller:"ESP8266 IoT edge",protocol:"MQTT / Node-RED",extra:["z4-node","z4-age"]},

@@ -12,12 +12,12 @@ function regs(values,start,qty){const out=Buffer.alloc(qty*2);for(let i=0;i<qty;
 function exception(fc,code=2){return Buffer.from([fc|0x80,code]);}
 function readCoils(start,qty){const s=sim.getSnapshot().values;const arr=[coils[0],coils[1],coils[2],coils[3],coils[4]];return bits(arr,start,qty);}
 function discrete(){const v=sim.getSnapshot().values;return[v.runFeedback,v.running,v.fault,v.permissive,v.manual,v.auto,v.flowOk,v.lowFlow,v.processOk,v.autoDemand,v.operatorStopLatched,v.commanded,v.commOk,v.simActive];}
-function holding(){const v=sim.getSnapshot().values;return[Math.round(v.moistureLowSp*10),Math.round(v.moistureHighSp*10),Math.round(v.flowTarget*10),20,3];}
+function holding(){const v=sim.getSnapshot().values;return[Math.round(v.moistureLowSp*10),Math.round(v.moistureHighSp*10),Math.round(v.flowTarget*10)];}
 function inputRegs(){const v=sim.getSnapshot().values,r=v.totalRuntimeSec>>>0;return[Math.round(v.moisture*10),Math.round(v.flow*10),Math.round(v.valve*10),(r>>>16)&65535,r&65535];}
 function writeCoil(addr,value){if(addr===0){coils[0]=value;sim.command(value?"auto":"manual");return;}if(addr===1&&value){sim.command("start");coils[1]=false;return;}if(addr===2&&value){sim.command("stop");coils[2]=false;return;}if(addr===3&&value){sim.command("faultreset");coils[3]=false;return;}if(addr===4){coils[4]=value;sim.setInputs({simulationEnabled:value});return;}if(addr<coils.length)coils[addr]=value;}
 function writeRegister(addr,value){const v=sim.getSnapshot().values;if(addr===0)sim.setSetpoints({lowSp:value/10,highSp:v.moistureHighSp,flowTarget:v.flowTarget});else if(addr===1)sim.setSetpoints({lowSp:v.moistureLowSp,highSp:value/10,flowTarget:v.flowTarget});else if(addr===2)sim.setSetpoints({flowTarget:value/10});else throw Error("Register is read-only");}
 function pduResponse(pdu){const fc=pdu[0],start=(pdu[1]<<8)|pdu[2],qty=(pdu[3]<<8)|pdu[4];try{
- if([1,2,3,4].includes(fc)){if(!qty||start+qty>(fc<=2?fc===1?5:14:fc===3?5:5))return exception(fc,2);let payload;if(fc===1)payload=readCoils(start,qty);else if(fc===2)payload=bits(discrete(),start,qty);else if(fc===3)payload=regs(holding(),start,qty);else payload=regs(inputRegs(),start,qty);return Buffer.concat([Buffer.from([fc,payload.length]),payload]);}
+ if([1,2,3,4].includes(fc)){if(!qty||start+qty>(fc<=2?fc===1?5:14:fc===3?3:5))return exception(fc,2);let payload;if(fc===1)payload=readCoils(start,qty);else if(fc===2)payload=bits(discrete(),start,qty);else if(fc===3)payload=regs(holding(),start,qty);else payload=regs(inputRegs(),start,qty);return Buffer.concat([Buffer.from([fc,payload.length]),payload]);}
  if(fc===5){const val=(pdu[3]===255&&pdu[4]===0);writeCoil(start,val);return Buffer.from(pdu);}
  if(fc===6){writeRegister(start,(pdu[3]<<8)|pdu[4]);return Buffer.from(pdu);}
  return exception(fc,1);

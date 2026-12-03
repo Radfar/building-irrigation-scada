@@ -64,3 +64,8 @@ docs/
 ```
 
 Only create a folder when there is real material to place in it. Avoid empty folders and duplicate specifications.
+
+
+## Zone01 Modbus TCP map
+
+See [`04-interfaces/zone01-modbus-map.md`](04-interfaces/zone01-modbus-map.md) for the current simulator address map and command semantics.
