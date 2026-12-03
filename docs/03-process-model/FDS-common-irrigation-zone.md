@@ -75,7 +75,7 @@ The reference implementation updates this demand independently from the final ru
 
 Manual mode accepts operator Start and Stop requests, subject to permissives and protective conditions.
 
-A Manual Start request establishes manual demand. Manual demand remains active until Stop, a mode change, or a protective condition removes the run permissive.
+A Manual Start request establishes retained manual demand. Manual demand remains active until Stop or a mode change. Loss of permissive, a fault, communication loss or disabled simulation inhibits actual running but does not itself clear manual demand. If the permissive later returns, retained demand can resume running unless the operator STOP latch is active.
 
 ### 5.3 Mode transition
 
@@ -164,7 +164,7 @@ DEMAND is moisture hysteresis in AUTO or retained manual demand in MANUAL. Prote
 |---|---|---|
 | OI-001 | Confirm consistent implementation of latched STOP across Zones 02 and 03. | **Common design decision resolved in Rev 0.2; implementation rollout remains pending.** |
 | OI-002 | Define whether low flow is an alarm, a diagnostic or a trip. | Current reference reports Low Flow and Flow OK but does not clearly latch a fault or stop the process for low flow. |
-| OI-003 | Define mode-transition behavior. | Prevents different implementations retaining or resetting demand inconsistently. |
+| OI-003 | Confirm mode-transition behavior consistently across Zones 02 and 03. | The Zone01 draft behavior is defined in Section 5.3; existing implementations still require reconciliation. |
 | OI-004 | Define canonical flow engineering units. | Existing database records show both L/min and gpm. |
 | OI-005 | Define the relationship between Running, Run Feedback and Commanded. | These are distinct concepts and must not be treated as interchangeable. |
 | OI-006 | Define valve fail position and behavior on loss of power/communications. | Required for a meaningful functional and safety review. |
