@@ -78,6 +78,20 @@ function render(){
   ["Flow",textValue("z"+num+"-flow",selected==="06"?"0 L/min":"N/A")],
   ["Valve",textValue("z"+num+"-valve",selected==="06"?"0%":"N/A")]
  ];
+ if(selected==="01"){
+  const v=window.zone01Snapshot?.values;
+  if(v){
+   vals.push(
+    ["Operator STOP latch",v.operatorStopLatched?"ACTIVE":"INACTIVE"],
+    ["Automatic demand",v.autoDemand?"ACTIVE":"INACTIVE"],
+    ["Process permissive",v.permissive?"OK":"NOT OK"],
+    ["Fault",v.fault?"ACTIVE":"CLEAR"],
+    ["Data quality",window.zone01Snapshot.quality||"UNKNOWN"]
+   );
+  }else{
+   vals.push(["Operator STOP latch","N/A"],["Automatic demand","N/A"],["Process permissive","N/A"],["Fault","N/A"],["Data quality","NO DATA"]);
+  }
+ }
  m.extra.forEach(id=>{
   const labels={"z4-node":"Edge node","z4-age":"Last reading","z5-tank":"Tank level","z5-pump":"Pump state","z5-mode":"Operating mode"};
   vals.push([labels[id],textValue(id)]);
@@ -100,7 +114,14 @@ function render(){
  }).join("");
  $("detail-hint").textContent=items.length?
   "Commands use the existing zone-specific API and driver. Local PLC/device interlocks remain authoritative.":
-  (selected==="01"?"Independent irrigation-zone simulation. AUTO uses moisture hysteresis; STOP remains latched until START.":"Demonstration placeholder: no live controller connection or operator command is configured for this zone.");
+  (selected==="01"?"Independent Modbus TCP irrigation-zone simulator. STOP is latched until START; mode changes do not clear the latch.":"Demonstration placeholder: no live controller connection or operator command is configured for this zone.");
+ const legend=$("detail-status-legend");
+ if(legend){
+  legend.hidden=selected!=="01";
+  legend.innerHTML=selected==="01"?[
+   ["running","Running"],["standby","Standby"],["operator-stop","Operator STOP"],["fault","Fault"],["no-data","No data / communication"]
+  ].map(([kind,label])=>'<span class="status-legend-item"><i class="status-legend-dot '+kind+'"></i>'+label+'</span>').join(""):"";
+ }
  document.querySelectorAll(".zone[data-zone]").forEach(card=>{
   const active=card.dataset.zone===selected;card.classList.toggle("is-selected",active);card.setAttribute("aria-pressed",String(active));
  });
