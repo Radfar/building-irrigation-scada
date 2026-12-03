@@ -6,7 +6,7 @@
 | Project | Industrial Water Management |
 | Revision | 0.2 |
 | Status | Draft for Review |
-| Date | 2026-11-03 |
+| Date | 2026-12-03 |
 | Owner | Project engineering |
 | Related document | [ICD-IRR-001 — Common Irrigation Zone](../04-interfaces/ICD-common-irrigation-zone.md) |
 | Source basis | Testbed `docs/canonical-irrigation-zone-logic.md`; current Web SCADA repository and database observations |
@@ -154,7 +154,7 @@ The precise definitions, latching behavior and relationships among these statuse
 
 | ID | Open issue | Why it matters |
 |---|---|---|
-| OI-001 | Define the exact Stop behavior in Auto mode. **Resolved for the common model in Rev 0.2:** operator STOP remains latched until START. | The legacy reference says Stop wins for one scan; the common model now requires a maintained operator inhibit. |
+| OI-001 | Confirm consistent implementation of latched STOP across Zones 02 and 03. | **Common design decision resolved in Rev 0.2; implementation rollout remains pending.** |
 | OI-002 | Define whether low flow is an alarm, a diagnostic or a trip. | Current reference reports Low Flow and Flow OK but does not clearly latch a fault or stop the process for low flow. |
 | OI-003 | Define mode-transition behavior. | Prevents different implementations retaining or resetting demand inconsistently. |
 | OI-004 | Define canonical flow engineering units. | Existing database records show both L/min and gpm. |

@@ -27,7 +27,7 @@ The browser HMI communicates with the backend API. Industrial protocols are hand
 
 | Zone | Intended role | Target technology / interface | Repository evidence at baseline | Status |
 |---|---|---|---|---|
-| Zone01 | Common irrigation-zone process, independently simulated | Independent simulator and dedicated adapter | Existing `js/zone01.js` and `server/drivers/modbus/zone01.js` implement the legacy tank process integration | Refactor required; target irrigation simulator not yet implemented |
+| Zone01 | Common irrigation-zone process, independently simulated | Node.js in-process simulator / REST API | `server/drivers/simulation/zone01.js`; `js/zone01.js`; `/api/zone01`; common historian observations | Implemented on feature branch; local runtime, tests and historian validation pending |
 | Zone02 | PLC-based irrigation zone | Rockwell Micro850 / EtherNet/IP | `server/drivers/micro800/zone02.js`; CCW-related test assets | Driver code present; runtime verification is environment-dependent |
 | Zone03 | SoftPLC irrigation zone | CODESYS / OPC UA | `server/opcua.js`; `PLC/Codesys/Zone03/` reference sources | Integration code and reference sources present; committed ST is not proof of a verified native CODESYS project |
 | Zone04 | Edge/IoT irrigation telemetry | ESP8266 / MQTT | `server/mqtt.js`, `server/zone04.js`, broker discovery note | Integration code present; physical sensor/actuator scope must be described accurately |
@@ -40,15 +40,15 @@ The browser HMI communicates with the backend API. Industrial protocols are hand
 
 The Water Tank process simulator is a separate demonstration. It models tank level, pump, valve and flow behavior and must remain independent of the common irrigation-zone process model.
 
-At the baseline commit, the separation is incomplete:
+At the original baseline commit, the separation was incomplete. The feature branch now implements the separation:
 
-- The old Zone01 backend driver is `server/drivers/modbus/zone01.js`.
-- The old Zone01 browser module is `js/zone01.js`.
-- That browser module updates both `z1-*` Zone01 elements and `wt-*` Water Tank elements from the same `/api/zone01` snapshot.
-- Its command function sends both Zone01 and Water Tank UI commands to `/api/zone01/command`.
-- The root README and historian migration still describe the tank process as Zone01.
+- Zone01 now uses `server/drivers/simulation/zone01.js`, `js/zone01.js` and `/api/zone01`.
+- The Water Tank uses `server/drivers/modbus/water-tank.js`, `js/water-tank.js` and `/api/water-tank`.
+- Zone01 no longer reads or writes Water Tank Modbus registers or process state.
+- The previous `server/drivers/modbus/zone01.js` path has been retired.
+- The Water Tank Python simulator itself has not been modified. It still requires its own process to be running for live values.
 
-Therefore, the required separation work must introduce an independent Zone01 irrigation simulator/driver/API path and preserve the Water Tank page through a separate Water Tank path. Do not couple the new Zone01 process to the tank simulator's Modbus registers, state or commands.
+The separation is implemented in the feature branch. Independence must still be confirmed in the local runtime test.
 
 The intended end state is:
 - Zone01 has its own process model, simulator, driver, normalized tags and historian mapping.
@@ -59,16 +59,14 @@ The intended end state is:
 
 Zone01 is intended to implement the same vendor-neutral irrigation-zone process behavior used for comparison with Zones02 and 03, but through its own simulator and adapter.
 
-The current common FDS and ICD are drafts. They describe a CODESYS-derived reference model and explicitly list unresolved issues. In particular, do not silently decide or claim project-wide agreement on:
-
-- Stop behavior while Auto remains selected and automatic demand is active;
+The current common FDS and ICD are drafts. Revision 0.2 records the project decision that STOP is a latched operator inhibit in AUTO and MANUAL, cleared only by START. The other unresolved items remain:
 - Auto/Manual transition behavior;
 - low-flow diagnostic versus trip behavior;
 - canonical flow unit and conversion policy;
 - exact distinction among Commanded, Running and Run Feedback;
 - fault reset behavior and communication-loss response.
 
-The Zone01 implementation must be based on a reconciled process contract, not copied from the old tank simulator.
+The Zone01 implementation uses low/high moisture hysteresis, a maintained operator STOP latch, manual demand, permissives and simulated flow/valve/moisture response. It is not copied from the old tank simulator. The common FDS/ICD remain draft documents pending review and comparison with Zones02/03.
 
 ## 6. Standard operator card
 
