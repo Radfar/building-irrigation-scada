@@ -150,7 +150,15 @@ The reference exposes status concepts including:
 
 The precise definitions, latching behavior and relationships among these statuses must be standardized. A status name alone is not sufficient to establish equivalent semantics across zones.
 
-## 10. Agreed control decision — latched operator STOP\n\nSTOP latches an operator inhibit in AUTO and MANUAL. While latched, the zone remains stopped even when moisture is below the low threshold and automatic demand remains active. START clears the latch; in AUTO the zone resumes only when automatic demand and permissives are true. A mode change alone never clears the latch.\n\n`RUN = DEMAND AND NOT OPERATOR_STOP_LATCHED AND PERMISSIVE`\n\nDEMAND is moisture hysteresis in AUTO or retained manual demand in MANUAL. Protective conditions always override demand.\n\n## 11. Open issues requiring engineering review
+## 10. Agreed control decision — latched operator STOP
+
+STOP latches an operator inhibit in AUTO and MANUAL. While latched, the zone remains stopped even when moisture is below the low threshold and automatic demand remains active. START clears the latch; in AUTO the zone resumes only when automatic demand and permissives are true. A mode change alone never clears the latch.
+
+`RUN = DEMAND AND NOT OPERATOR_STOP_LATCHED AND PERMISSIVE`
+
+DEMAND is moisture hysteresis in AUTO or retained manual demand in MANUAL. Protective conditions always override demand.
+
+## 11. Open issues requiring engineering review
 
 | ID | Open issue | Why it matters |
 |---|---|---|
@@ -195,4 +203,5 @@ The Testbed decisions log states that the Rockwell comparison program was added 
 
 | Revision | Date | Description |
 |---|---|---|
-| 0.1 | 2026-11-03 | Initial draft based on existing canonical CODESYS reference and current project observations. |\n| 0.2 | 2026-12-03 | Recorded latched operator STOP and START/mode semantics. |
+| 0.1 | 2026-11-03 | Initial draft based on existing canonical CODESYS reference and current project observations. |
+| 0.2 | 2026-12-03 | Recorded latched operator STOP and START/mode semantics. |
