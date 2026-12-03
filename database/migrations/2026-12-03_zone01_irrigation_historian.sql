@@ -24,5 +24,5 @@ FROM (VALUES
  ('Z01_TOTAL_RUNTIME_SEC','Zone 01 accumulated runtime','INTEGER','s')
 ) AS v(tag_name,description,data_type,unit)
 LEFT JOIN equipment e ON e.tag_name='Z-01'
-ON CONFLICT(tag_name) DO UPDATE SET equipment_id=COALESCE(EXCLUDED.equipment_id,tags.equipment_id),description=EXCLUDED.description,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit;
+ON CONFLICT(tag_name) DO UPDATE SET equipment_id=EXCLUDED.equipment_id,description=EXCLUDED.description,data_type=EXCLUDED.data_type,unit=EXCLUDED.unit;
 COMMIT;
