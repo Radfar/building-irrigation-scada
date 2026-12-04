@@ -19,7 +19,7 @@ Manual mode is selected when the AUTO command is false.
 - A rising edge on START sets a retained manual run request.
 - A rising edge on STOP clears run demand and sets a controller-owned operator-stop latch.
 - While the latch is set, Manual START and automatic demand cannot run the pump.
-- A rising edge on RE-ENABLE clears the latch but does not create a run request. In Manual, a fresh START edge is required.
+- A rising edge on START clears the operator-stop latch. In Manual, the same START edge establishes the retained manual run request.
 - STOP takes priority if START and STOP arrive in the same scan.
 - A held START or STOP input is not repeatedly interpreted; requests are edge-detected.
 - Manual run demand does not override permissives, faults, or the high-tank stop condition.
@@ -32,7 +32,7 @@ Automatic mode is selected when AUTO is true.
 - At or above the high-level setpoint (default 90%), automatic demand is cleared.
 - Between the thresholds, the previous automatic demand is retained. This is hysteresis.
 - An operator STOP sets the persistent operator-stop latch. Automatic restart is blocked while it is set.
-- RE-ENABLE clears the latch. If tank level remains at/below the low-level setpoint, automatic restart remains inhibited until level rises above the low-level setpoint and subsequently falls to it again.
+- START clears the latch. If tank level is at/below the low-level setpoint, the automatic demand may resume after START.
 - Switching to Auto clears the manual run request.
 - Switching to Manual clears the automatic run request. A new manual START is required.
 
@@ -54,7 +54,7 @@ Loss of permissive, high tank level, or a fault stops the simulated pump. The co
 
 - STOP is edge-detected and sets the operator-stop latch in either mode.
 - The latch blocks Manual and Auto run demand without setting the process FAULT status.
-- RE-ENABLE is edge-detected and clears only the operator-stop latch. It is not a START command.
+- START is edge-detected and clears only the operator-stop latch. It is not a START command.
 - STOP has priority if STOP and RE-ENABLE are sampled in the same scan.
 - FAULT_RESET does not clear the operator-stop latch.
 - The latch is held in controller memory only; a simulator process restart initializes it cleared. This is a software testbed behavior, not a safety-rated or nonvolatile shutdown function.

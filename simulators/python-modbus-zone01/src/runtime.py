@@ -171,7 +171,6 @@ class Zone01Runtime:
             # level-based demand and remains governed by its hysteresis logic.
             stop_request=bool(self.coils[CoilAddress.Z01_STOP]),
             fault_reset_request=bool(self.coils[CoilAddress.Z01_FAULT_RESET]),
-            reenable_request=bool(self.coils[CoilAddress.Z01_REENABLE]),
             clear_manual_request=(not setpoints_valid and not bool(self.coils[CoilAddress.Z01_AUTO])),
         )
 
@@ -179,7 +178,6 @@ class Zone01Runtime:
         self.coils[CoilAddress.Z01_START] = False
         self.coils[CoilAddress.Z01_STOP] = False
         self.coils[CoilAddress.Z01_FAULT_RESET] = False
-        self.coils[CoilAddress.Z01_REENABLE] = False
         external_permissive = bool(
             self.discrete_inputs[DiscreteInputAddress.Z01_PERMISSIVE]
         )

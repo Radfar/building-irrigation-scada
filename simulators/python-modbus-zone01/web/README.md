@@ -1,68 +1,61 @@
-# Zone 01 Web GUI
+# Water Tank Modbus TCP Learning Workbench
 
-A browser-based engineering/test interface for the Zone 01 Python water-process simulator, included here as a synchronized copy of the standalone simulator's Web GUI.
+The browser GUI is an engineering and learning client for the Python/PyModbus Water Tank simulator. The Python process model remains authoritative; this Node.js application communicates with it as an independent Modbus TCP client.
 
 ## Architecture
 
+```text
+Browser UI (HTML / CSS / browser JavaScript)
+        | HTTP REST + WebSocket
+        v
+Node.js / Express
+        | Node.js net.Socket (TCP)
+        | Modbus TCP frames: MBAP + PDU
+        v
+Python / PyModbus simulator
+127.0.0.1:1502 · Unit ID 1
 ```
-Browser
-   │
-   │ HTTP REST + WebSocket
-   ▼
-Node.js + Express
-   │
-   │ Modbus TCP
-   ▼
-Python Zone 01 Simulator
-127.0.0.1:1502
-```
-
-The Python simulator remains authoritative for the water-process model and control logic. The web application is a Modbus TCP client and does not reproduce the process model.
-
-## Requirements
-
-- Node.js 20+ recommended
-- Python simulator running from the repository root
-- Python dependencies installed
 
 ## Run
 
-From the Web SCADA repository root, Terminal 1:
+Start the Python simulator from the repository root in Terminal 1:
 
 ```powershell
-cd simulators/python-modbus-zone01
-.\.venv\Scripts\Activate.ps1
 python -m src.main
 ```
 
-Terminal 2:
+In Terminal 2:
 
 ```powershell
-cd simulators/python-modbus-zone01/web
+cd web
 npm install
 $env:WEB_PORT = "3001"
 npm start
 ```
 
-Open:
+Open `http://127.0.0.1:3001`.
 
-```
-http://127.0.0.1:3001
-```
+## Learning workbench
 
-The browser receives live telemetry over WebSocket. Operator commands and setpoints use REST POST requests.
+- Process Overview: process visualization, measurements, controller status, commands and setpoints.
+- Modbus Engineering: manual FC01/FC02/FC03/FC04 reads, FC05/FC06 single writes, data-area reference table and recent request/response byte trace.
+- The engineering monitor uses zero-based PDU offsets.
+- Analog process values in this simulator use a scale factor of 10.
+- Manual writes affect the live simulator. Use caution when writing command coils.
 
-## Configuration
+## Native TCP implementation
 
-Environment variables:
+The Modbus client uses Node.js' built-in `net` module; it does not use a third-party Modbus client package. It creates a TCP socket, constructs the MBAP header and Modbus PDU, writes the frame, buffers incoming TCP chunks until a complete Modbus TCP frame is available, validates the response identifiers, and decodes the PDU.
 
-| Variable | Default |
-|---|---|
-| WEB_HOST | 127.0.0.1 |
-| WEB_PORT | 3001 (when run with Web SCADA) |
-| MODBUS_HOST | 127.0.0.1 |
-| MODBUS_PORT | 1502 |
-| MODBUS_UNIT_ID | 1 |
-| POLL_MS | 500 |
+The current educational client uses one TCP connection per Modbus transaction. This keeps the request/response lifecycle easy to inspect. A persistent connection with a transaction queue and multi-frame parser is a possible later exercise.
 
-The Web SCADA backend already uses port 3000, so this standalone GUI is configured for port 3001 in the combined repository. This is a development/test GUI. It is not a safety-rated operator station and should not be exposed to an untrusted network.
+## Endpoints
+
+- `GET /api/health`
+- `GET /api/zone01`
+- `POST /api/zone01/command`
+- `POST /api/modbus/read` — `{ "functionCode": 3, "address": 0, "quantity": 5 }`
+- `POST /api/modbus/write` — `{ "functionCode": 6, "address": 0, "value": 450 }`
+- `GET /api/modbus/trace`
+
+The web server defaults to port 3000. Use `WEB_PORT=3001` when the main Web SCADA is also running. Keep this engineering interface on a trusted development network; it is not a safety-rated operator station.

@@ -74,7 +74,8 @@ class Zone01RuntimeTests(unittest.TestCase):
             0,
         )
 
-    def test_reenable_coil_is_consumed_and_stop_latch_is_published(self):
+
+    def test_start_coil_clears_stop_latch_and_is_consumed(self):
         coils = self.device.simdata[0][0].values
         discrete = self.device.simdata[1][0].values
         coils[CoilAddress.Z01_START] = True
@@ -83,13 +84,12 @@ class Zone01RuntimeTests(unittest.TestCase):
         state = self.runtime.scan()
         self.assertTrue(state.operator_stop_latched)
         self.assertTrue(discrete[DiscreteInputAddress.Z01_OPERATOR_STOP_LATCHED])
-        coils[CoilAddress.Z01_REENABLE] = True
+        coils[CoilAddress.Z01_START] = True
         state = self.runtime.scan()
-        self.assertFalse(coils[CoilAddress.Z01_REENABLE])
+        self.assertFalse(coils[CoilAddress.Z01_START])
         self.assertFalse(state.operator_stop_latched)
         self.assertFalse(discrete[DiscreteInputAddress.Z01_OPERATOR_STOP_LATCHED])
-        self.assertFalse(state.running)
-
+        self.assertTrue(state.running)
     def test_auto_mode_starts_when_tank_is_low(self):
         device = build_device()
         runtime = Zone01Runtime(
