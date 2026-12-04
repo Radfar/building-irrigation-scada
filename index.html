@@ -2689,13 +2689,12 @@
                 <div class="card">
                     <div class="section-head"><h3>Pump & Process Control</h3><span class="kpi-label">Zone 01 commands</span></div>
                     <div class="detail-actions tank-actions">
-                        <button id="wt-btn-start" onclick="waterTankCommand('start')" disabled>▶ Start</button>
-                        <button id="wt-btn-stop" onclick="waterTankCommand('stop')" disabled>■ Stop</button>
+                        <button id="wt-btn-start" class="primary" onclick="waterTankCommand('start')" disabled>▶ START</button>
+                        <button id="wt-btn-stop" onclick="waterTankCommand('stop')" disabled>■ STOP</button>
                         <button id="wt-btn-mode" onclick="waterTankToggleMode()" disabled>--</button>
-                        <button id="wt-btn-reset" onclick="waterTankCommand('faultreset')" disabled>Fault reset</button>
-                        <button id="wt-btn-reenable" onclick="waterTankCommand('reenable')" disabled>Re-enable</button>
+                        <button id="wt-btn-reset" onclick="waterTankCommand('faultreset')" disabled>FAULT RESET</button>
                     </div>
-                    <p class="detail-hint">Commands are sent through the independent Water Tank REST endpoint to its Modbus TCP driver and Python process simulator. The Water Tank process remains separate from Zone 01.</p>
+                    <p class="detail-hint">START clears the latched operator STOP. In MANUAL, it also establishes run demand. In AUTO, tank-level hysteresis determines whether the pump resumes. STOP remains latched until the next START. Fault reset clears faults only; it does not release the STOP latch. Commands are sent through the Water Tank Modbus TCP driver.</p>
                 </div>
 
                 <div class="card">
