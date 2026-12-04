@@ -5,7 +5,7 @@
   if($("wt-status")){$("wt-status").textContent="NO DATA";$("wt-status").className="status no-data";}if($("wt-comm")){$("wt-comm").textContent="COMMUNICATION: NO DATA";$("wt-comm").className="status no-data";}
   if($("wt-tank-bar"))$("wt-tank-bar").style.width="0%";if($("wt-tank-liquid")){$("wt-tank-liquid").setAttribute("y","168");$("wt-tank-liquid").setAttribute("height","0");}
   if($("wt-flow-line"))$("wt-flow-line").classList.remove("is-running");if($("wt-schematic-pump"))$("wt-schematic-pump").classList.remove("is-running","is-fault");
-  ["wt-btn-start","wt-btn-stop","wt-btn-mode","wt-btn-reset","wt-btn-reenable"].forEach(id=>{if($(id))$(id).disabled=true;});
+  ["wt-btn-start","wt-btn-stop","wt-btn-mode","wt-btn-reset"].forEach(id=>{if($(id))$(id).disabled=true;});
  }
  function render(data){if(!data||data.quality!=="GOOD"){unavailable();return;}snapshot=data;const v=data.values,r=!!v.running,f=!!v.fault,a=!!v.auto,l=!!v.operatorStopLatched,level=Number(v.tankLevel);
   if($("wt-status")){$("wt-status").textContent=f?"FAULT":r?"RUNNING":"STANDBY";$("wt-status").className="status "+(f?"alarm":r?"ok":"warn");}
@@ -16,7 +16,7 @@
   if($("wt-schematic-level"))$("wt-schematic-level").textContent=fmt(level,1," %");if($("wt-schematic-pump-state"))$("wt-schematic-pump-state").textContent=f?"FAULT":r?"RUNNING":"STOPPED";
   if($("wt-schematic-valve"))$("wt-schematic-valve").textContent=fmt(v.valvePosition,0,"%");if($("wt-schematic-flow"))$("wt-schematic-flow").textContent=fmt(v.flow,1," L/min");
   if($("wt-flow-line"))$("wt-flow-line").classList.toggle("is-running",r&&!f);if($("wt-schematic-pump")){$("wt-schematic-pump").classList.toggle("is-running",r&&!f);$("wt-schematic-pump").classList.toggle("is-fault",f);}
-  const en={"wt-btn-start":!(pending||a||r||f||!v.permissive||l),"wt-btn-stop":!pending,"wt-btn-mode":!pending,"wt-btn-reset":!(pending||!f),"wt-btn-reenable":!(pending||!l)};Object.entries(en).forEach(([id,x])=>{if($(id))$(id).disabled=!x;});if($("wt-btn-mode"))$("wt-btn-mode").textContent=a?"AUTO":"MANUAL";
+  const en={"wt-btn-start":!(pending||f||!v.permissive||((a||r)&&!l)),"wt-btn-stop":!(pending||l),"wt-btn-mode":!pending,"wt-btn-reset":!(pending||!f)};Object.entries(en).forEach(([id,x])=>{if($(id))$(id).disabled=!x;});if($("wt-btn-mode"))$("wt-btn-mode").textContent=a?"AUTO":"MANUAL";
  }
  async function refresh(){try{const r=await fetch(API+"/api/water-tank");if(!r.ok)throw Error("HTTP "+r.status);render(await r.json());}catch(e){unavailable();console.warn("[water-tank] refresh failed:",e.message);}}
  async function command(name){if(pending)return;pending=true;["wt-btn-start","wt-btn-stop","wt-btn-mode","wt-btn-reset","wt-btn-reenable"].forEach(id=>{if($(id))$(id).disabled=true;});
