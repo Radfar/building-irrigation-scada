@@ -14,6 +14,7 @@ Zone 01 models a pump transferring water through a control valve into a storage 
 
 The 500 ms nominal runtime scan connects the command processor, water-process model, and Modbus memory. START, STOP, FAULT_RESET, and RE-ENABLE are momentary requests consumed by the runtime. AUTO is a maintained mode selection. STOP sets a controller-owned operator-stop latch; RE-ENABLE clears it but does not issue START.
 
+```mermaid
 
 flowchart TD
     A["Python Process Model"] --> B["PyModbus TCP Server"]
@@ -22,7 +23,7 @@ flowchart TD
     C --> E["Express Backend"]
     E -->|"REST API"| F["Browser GUI"]
     E -->|"WebSocket Telemetry"| F
-
+```
 
 ## Documentation
 
