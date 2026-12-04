@@ -21,7 +21,6 @@ class ControlCommands:
     start_request: bool = False
     stop_request: bool = False
     fault_reset_request: bool = False
-    reenable_request: bool = False
     clear_manual_request: bool = False
 
 
@@ -73,14 +72,12 @@ class CommandProcessor:
         self.low_flow_trip_delay_seconds = float(low_flow_trip_delay_seconds)
         self._manual_run_request = False
         self._auto_run_request = False
-        self._auto_start_inhibited = False
         self._low_flow_elapsed = 0.0
         self._low_flow_fault_latched = False
         self._pump_fault_latched = False
         self._previous_start = False
         self._previous_stop = False
         self._previous_reset = False
-        self._previous_reenable = False
         self._operator_stop_latched = False
 
     @staticmethod
@@ -113,7 +110,7 @@ class CommandProcessor:
             raise TypeError("setpoints must be ControlSetpoints")
 
         for name in ("auto_selected", "start_request", "stop_request",
-                     "fault_reset_request", "reenable_request", "clear_manual_request"):
+                     "fault_reset_request", "clear_manual_request"):
             cls._validate_bool(f"commands.{name}", getattr(commands, name))
         cls._validate_bool("permissive", permissive)
         cls._validate_bool("pump_fault_condition", pump_fault_condition)
@@ -161,13 +158,11 @@ class CommandProcessor:
         start_edge = commands.start_request and not self._previous_start
         stop_edge = commands.stop_request and not self._previous_stop
         reset_edge = commands.fault_reset_request and not self._previous_reset
-        reenable_edge = commands.reenable_request and not self._previous_reenable
         auto_selected = commands.auto_selected
 
         self._previous_start = commands.start_request
         self._previous_stop = commands.stop_request
         self._previous_reset = commands.fault_reset_request
-        self._previous_reenable = commands.reenable_request
 
         tank_low = tank_level_percent <= setpoints.tank_level_low_percent
         tank_high = tank_level_percent >= setpoints.tank_level_high_percent
@@ -176,12 +171,15 @@ class CommandProcessor:
         if pump_fault_condition:
             self._pump_fault_latched = True
 
+        # START is the deliberate operator action that releases a latched
+        # STOP. The selected mode then determines whether demand exists.
+        if start_edge:
+            self._operator_stop_latched = False
+
         # Mode change clears the demand belonging to the mode being left.
         if auto_selected:
             self._manual_run_request = False
-            if not tank_low:
-                self._auto_start_inhibited = False
-            if tank_low and not self._auto_start_inhibited:
+            if tank_low:
                 self._auto_run_request = True
             elif tank_high:
                 self._auto_run_request = False
@@ -189,23 +187,14 @@ class CommandProcessor:
             self._auto_run_request = False
             if commands.clear_manual_request:
                 self._manual_run_request = False
-            elif start_edge and not self._operator_stop_latched:
+            elif start_edge:
                 self._manual_run_request = True
 
-        if reenable_edge:
-            self._operator_stop_latched = False
-            self._manual_run_request = False
-            self._auto_run_request = False
-            if auto_selected and tank_low:
-                self._auto_start_inhibited = True
-
-        # STOP has priority over START and RE-ENABLE in the same scan.
+        # STOP has priority over START when both are sampled in one scan.
         if stop_edge:
             self._operator_stop_latched = True
             self._manual_run_request = False
             self._auto_run_request = False
-            if auto_selected and tank_low:
-                self._auto_start_inhibited = True
 
         active_fault_condition = pump_fault_condition
         if reset_edge and not active_fault_condition:

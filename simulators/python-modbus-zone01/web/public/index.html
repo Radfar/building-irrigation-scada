@@ -3,121 +3,166 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zone 01 — Water Process Simulator</title>
+  <title>Water Tank | Modbus TCP Learning Workbench</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
     <div>
-      <div class="eyebrow">INDUSTRIAL WATER MANAGEMENT · ZONE 01</div>
-      <h1>Water Process Simulator</h1>
+      <div class="eyebrow">INDUSTRIAL WATER MANAGEMENT · MODBUS TCP WORKBENCH</div>
+      <h1>Water Tank Simulator & Modbus Learning</h1>
     </div>
     <div id="connection" class="status-pill offline">● Disconnected</div>
   </header>
 
+  <nav class="tabs" aria-label="Application sections">
+    <button class="tab active" data-view="overview">Process Overview</button>
+    <button class="tab" data-view="engineering">Modbus Engineering</button>
+  </nav>
+
   <main>
-    <section class="process-card">
-      <div class="section-title">
-        <div>
-          <span class="eyebrow">PROCESS OVERVIEW</span>
-          <h2>Tank → Pump → Valve → Flow</h2>
+    <section id="view-overview" class="view active">
+      <section class="process-card">
+        <div class="section-title">
+          <div><span class="eyebrow">PROCESS OVERVIEW</span><h2>Tank → Pump → Valve → Flow</h2></div>
+          <div id="mode" class="mode-badge">MANUAL</div>
         </div>
-        <div id="mode" class="mode-badge">MANUAL</div>
-      </div>
-
-      <div class="process-flow">
-        <div class="process-node tank-node">
-          <div class="node-label">TANK</div>
-          <div class="tank">
-            <div id="tank-fill" class="tank-fill"></div>
-            <span id="tank-level">--%</span>
+        <div class="process-flow">
+          <div class="process-node tank-node">
+            <div class="node-label">TANK</div>
+            <div class="tank"><div id="tank-fill" class="tank-fill"></div><span id="tank-level">--%</span></div>
+            <div class="value" id="tank-state">--</div>
           </div>
-          <div class="value" id="tank-state">--</div>
+          <div class="flow-line"><span id="flow-value">-- L/min</span></div>
+          <div class="process-node pump-node">
+            <div class="node-icon">P</div><div class="node-label">PUMP P01</div>
+            <div class="value" id="pump-state">STOPPED</div><div class="muted" id="pump-frequency">-- Hz</div>
+          </div>
+          <div class="flow-line"><span>→</span></div>
+          <div class="process-node valve-node">
+            <div class="node-icon">V</div><div class="node-label">VALVE V01</div><div class="value" id="valve-value">--%</div>
+          </div>
         </div>
+      </section>
 
-        <div class="flow-line"><span id="flow-value">-- L/min</span></div>
+      <section class="grid">
+        <article class="card">
+          <div class="section-title"><div><span class="eyebrow">LIVE MEASUREMENTS</span><h2>Process Data</h2></div></div>
+          <div class="metrics">
+            <div class="metric"><span>Tank Level</span><strong id="m-level">--</strong><small>%</small></div>
+            <div class="metric"><span>Flow</span><strong id="m-flow">--</strong><small>L/min</small></div>
+            <div class="metric"><span>Pump Frequency</span><strong id="m-frequency">--</strong><small>Hz</small></div>
+            <div class="metric"><span>Pump Speed</span><strong id="m-speed">--</strong><small>%</small></div>
+            <div class="metric"><span>Valve Position</span><strong id="m-valve">--</strong><small>%</small></div>
+            <div class="metric"><span>Pump Current</span><strong id="m-current">--</strong><small>A</small></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="section-title"><div><span class="eyebrow">CONTROLLER STATUS</span><h2>State & Interlocks</h2></div></div>
+          <div id="status-grid" class="status-grid"></div>
+        </article>
+      </section>
 
-        <div class="process-node pump-node">
-          <div class="node-icon">P</div>
-          <div class="node-label">PUMP P01</div>
-          <div class="value" id="pump-state">STOPPED</div>
-          <div class="muted" id="pump-frequency">-- Hz</div>
-        </div>
-
-        <div class="flow-line"><span>→</span></div>
-
-        <div class="process-node valve-node">
-          <div class="node-icon">V</div>
-          <div class="node-label">VALVE V01</div>
-          <div class="value" id="valve-value">--%</div>
-        </div>
-      </div>
+      <section class="grid operator-grid">
+        <article class="card">
+          <div class="section-title"><div><span class="eyebrow">OPERATOR CONTROL</span><h2>Commands</h2></div></div>
+          <div class="controls">
+            <label class="switch-row"><span>Automatic Mode</span><input id="auto" type="checkbox"><span class="switch"></span></label>
+            <div class="button-row"><button data-command="start" class="primary">START</button><button data-command="stop" class="danger">STOP</button></div>
+            <div class="button-row"><button data-command="faultReset">FAULT RESET</button></div>
+            <p class="hint">START clears a latched operator STOP. In AUTO, the tank-level demand determines whether the pump resumes.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="section-title"><div><span class="eyebrow">SETPOINTS</span><h2>Process Settings</h2></div></div>
+          <form id="setpoints" class="setpoints">
+            <label>Pump Frequency <input name="pumpSpeed" type="number" step="0.1" min="0" value="45"><span>Hz</span></label>
+            <label>Valve Position <input name="valvePosition" type="number" step="0.1" min="0" value="100"><span>%</span></label>
+            <label>Low Flow <input name="flowLow" type="number" step="0.1" min="0" value="5"><span>L/min</span></label>
+            <label>Tank Low <input name="tankLevelLow" type="number" step="0.1" min="0" value="20"><span>%</span></label>
+            <label>Tank High <input name="tankLevelHigh" type="number" step="0.1" min="0" value="90"><span>%</span></label>
+            <button type="submit" class="primary">APPLY SETPOINTS</button>
+          </form>
+        </article>
+      </section>
     </section>
 
-    <section class="grid">
-      <article class="card">
-        <div class="section-title">
-          <div><span class="eyebrow">LIVE MEASUREMENTS</span><h2>Process Data</h2></div>
-        </div>
-        <div class="metrics">
-          <div class="metric"><span>Tank Level</span><strong id="m-level">--</strong><small>%</small></div>
-          <div class="metric"><span>Flow</span><strong id="m-flow">--</strong><small>L/min</small></div>
-          <div class="metric"><span>Pump Frequency</span><strong id="m-frequency">--</strong><small>Hz</small></div>
-          <div class="metric"><span>Pump Speed</span><strong id="m-speed">--</strong><small>%</small></div>
-          <div class="metric"><span>Valve Position</span><strong id="m-valve">--</strong><small>%</small></div>
-          <div class="metric"><span>Pump Current</span><strong id="m-current">--</strong><small>A</small></div>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="section-title">
-          <div><span class="eyebrow">CONTROLLER STATUS</span><h2>State & Interlocks</h2></div>
-        </div>
-        <div id="status-grid" class="status-grid"></div>
-      </article>
-    </section>
-
-    <section class="grid operator-grid">
-      <article class="card">
-        <div class="section-title">
-          <div><span class="eyebrow">OPERATOR CONTROL</span><h2>Commands</h2></div>
-        </div>
-        <div class="controls">
-          <label class="switch-row"><span>Automatic Mode</span><input id="auto" type="checkbox"><span class="switch"></span></label>
-          <div class="button-row">
-            <button data-command="start" class="primary">START</button>
-            <button data-command="stop" class="danger">STOP</button>
+    <section id="view-engineering" class="view">
+      <div class="learning-intro card">
+        <span class="eyebrow">PROTOCOL WORKBENCH</span>
+        <h2>Inspect Modbus TCP requests and responses</h2>
+        <p>Read the four Modbus data areas, perform single writes, and inspect the MBAP/PDU bytes exchanged by the Node.js TCP client.</p>
+      </div>
+      <section class="grid engineering-grid">
+        <article class="card">
+          <div class="section-title"><div><span class="eyebrow">FC01 · FC02 · FC03 · FC04</span><h2>Read Data Areas</h2></div></div>
+          <form id="modbus-read" class="engineering-form">
+            <label>Function Code
+              <select id="read-function">
+                <option value="1">FC01 — Read Coils</option>
+                <option value="2">FC02 — Read Discrete Inputs</option>
+                <option value="3">FC03 — Read Holding Registers</option>
+                <option value="4">FC04 — Read Input Registers</option>
+              </select>
+            </label>
+            <label>Starting Address (zero-based PDU offset)<input id="read-address" type="number" min="0" max="65535" value="0" required></label>
+            <label>Quantity<input id="read-quantity" type="number" min="1" max="125" value="5" required></label>
+            <button class="primary" type="submit">SEND READ REQUEST</button>
+          </form>
+          <pre id="read-result" class="result-panel">No request sent yet.</pre>
+        </article>
+        <article class="card">
+          <div class="section-title"><div><span class="eyebrow">FC05 · FC06</span><h2>Write Single Value</h2></div></div>
+          <form id="modbus-write" class="engineering-form">
+            <label>Function Code
+              <select id="write-function">
+                <option value="5">FC05 — Write Single Coil</option>
+                <option value="6">FC06 — Write Single Register</option>
+              </select>
+            </label>
+            <label>Address (zero-based PDU offset)<input id="write-address" type="number" min="0" max="65535" value="1" required></label>
+            <label>Value
+              <select id="write-coil-value"><option value="1">ON / TRUE</option><option value="0">OFF / FALSE</option></select>
+              <input id="write-register-value" type="number" min="0" max="65535" value="450" hidden>
+            </label>
+            <button class="primary" type="submit">SEND WRITE REQUEST</button>
+          </form>
+          <p class="hint">Writes affect the running simulator. Use care with START and STOP commands.</p>
+          <pre id="write-result" class="result-panel">No request sent yet.</pre>
+        </article>
+      </section>
+      <section class="grid engineering-grid">
+        <article class="card">
+          <div class="section-title"><div><span class="eyebrow">DATA MODEL</span><h2>Modbus Data Areas</h2></div></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Area</th><th>Function</th><th>Reference</th><th>Access</th><th>Water Tank example</th></tr></thead>
+              <tbody>
+                <tr><td>Coils</td><td>FC01 / FC05</td><td>0xxxx</td><td>R/W</td><td>START, STOP, AUTO</td></tr>
+                <tr><td>Discrete Inputs</td><td>FC02</td><td>1xxxx</td><td>Read</td><td>RUNNING, FAULT, PERMISSIVE</td></tr>
+                <tr><td>Input Registers</td><td>FC04</td><td>3xxxx</td><td>Read</td><td>Tank level, flow, pump speed</td></tr>
+                <tr><td>Holding Registers</td><td>FC03 / FC06</td><td>4xxxx</td><td>R/W</td><td>Frequency and level setpoints</td></tr>
+              </tbody>
+            </table>
           </div>
-          <div class="button-row">
-            <button data-command="faultReset">FAULT RESET</button>
-            <button data-command="reenable">RE-ENABLE</button>
+          <p class="hint">The four address spaces are independent. Offset 0 in a coil is not the same point as offset 0 in a holding register.</p>
+        </article>
+        <article class="card">
+          <div class="section-title"><div><span class="eyebrow">COMMUNICATION DIAGNOSTICS</span><h2>Recent TCP Transactions</h2></div><button id="refresh-trace" type="button">REFRESH</button></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Time</th><th>FC</th><th>Txn ID</th><th>RTT</th><th>Result</th></tr></thead><tbody id="trace-table"><tr><td colspan="5">No transactions recorded.</td></tr></tbody></table>
           </div>
-        </div>
-      </article>
-
+        </article>
+      </section>
       <article class="card">
-        <div class="section-title">
-          <div><span class="eyebrow">SETPOINTS</span><h2>Process Settings</h2></div>
-        </div>
-        <form id="setpoints" class="setpoints">
-          <label>Pump Frequency <input name="pumpSpeed" type="number" step="0.1" min="0" value="45"><span>Hz</span></label>
-          <label>Valve Position <input name="valvePosition" type="number" step="0.1" min="0" value="100"><span>%</span></label>
-          <label>Low Flow <input name="flowLow" type="number" step="0.1" min="0" value="5"><span>L/min</span></label>
-          <label>Tank Low <input name="tankLevelLow" type="number" step="0.1" min="0" value="20"><span>%</span></label>
-          <label>Tank High <input name="tankLevelHigh" type="number" step="0.1" min="0" value="90"><span>%</span></label>
-          <button type="submit" class="primary">APPLY SETPOINTS</button>
-        </form>
+        <div class="section-title"><div><span class="eyebrow">PROTOCOL FRAME</span><h2>Last Request / Response Bytes</h2></div></div>
+        <pre id="frame-detail" class="result-panel">Select REFRESH after sending a Modbus request.</pre>
       </article>
     </section>
 
     <div id="message" class="message" hidden></div>
   </main>
 
-  <footer>
-    <span>Node.js · Express · WebSocket · Modbus TCP</span>
-    <span id="last-update">Last update: --</span>
-  </footer>
-
+  <footer><span>Node.js net.Socket · Express · WebSocket · Modbus TCP</span><span id="last-update">Last update: --</span></footer>
   <script src="/app.js"></script>
 </body>
 </html>
