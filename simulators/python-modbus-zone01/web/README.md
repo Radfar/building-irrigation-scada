@@ -1,5 +1,7 @@
 # Water Tank Modbus TCP Learning Workbench
 
+> This workbench is part of the separate Python/PyModbus Water Tank demonstration in the legacy `simulators/python-modbus-zone01/` directory. It is **not the Zone01 irrigation HMI**. Zone01 is implemented separately in JavaScript and uses Modbus TCP port 1503; this Water Tank simulator uses port 1502.
+
 The browser GUI is an engineering and learning client for the Python/PyModbus Water Tank simulator. The Python process model remains authoritative; this Node.js application communicates with it as an independent Modbus TCP client.
 
 ## Architecture
@@ -52,8 +54,8 @@ The current educational client uses one TCP connection per Modbus transaction. T
 ## Endpoints
 
 - `GET /api/health`
-- `GET /api/zone01`
-- `POST /api/zone01/command`
+- `GET /api/zone01 (legacy route name in this standalone workbench; it returns the Water Tank snapshot)`
+- `POST /api/zone01/command (legacy route name in this standalone workbench; it commands the Water Tank process)`
 - `POST /api/modbus/read` — `{ "functionCode": 3, "address": 0, "quantity": 5 }`
 - `POST /api/modbus/write` — `{ "functionCode": 6, "address": 0, "value": 450 }`
 - `GET /api/modbus/trace`
