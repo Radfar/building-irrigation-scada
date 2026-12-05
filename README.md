@@ -11,7 +11,7 @@ The browser HMI communicates with the Node.js/Express API. Protocol-specific dri
 ```mermaid
 flowchart TB
   subgraph ZONES["Six-zone integration target"]
-    Z1["Zone 01 — Independent irrigation simulator"]
+    Z1["Zone 01 — JavaScript irrigation simulator / Modbus TCP"]
     Z2["Zone 02 — Rockwell Micro850"]
     Z3["Zone 03 — CODESYS SoftPLC"]
     Z4["Zone 04 — ESP8266 / IoT Edge"]
@@ -35,13 +35,13 @@ flowchart TB
   API <--> DB
 ```
 
-The Water Tank simulator is a separate process demonstration and is **not Zone01**. Its existing simulator and detailed HMI page are to be preserved while its current shared Zone01 integration path is separated.
+The Python/PyModbus Water Tank simulator is a separate process demonstration and is **not Zone01**. Zone01 is implemented by the JavaScript irrigation process and Modbus TCP device simulator under `server/simulators/modbus/`. The Python simulator and its detailed engineering GUI remain a separate Water Tank demonstration.
 
 ## Six-zone architecture and implementation status
 
 | Zone | Target technology / interface | Status at this branch baseline |
 |---|---|---|
-| 01 | Independent irrigation-zone simulator with Modbus TCP interface and common zone behavior | **Implemented on feature branch; process-model unit tests pass; local Modbus/API/HMI runtime and historian validation pending.** |
+| 01 | JavaScript irrigation process simulator with Modbus TCP interface and common zone behavior | **Implemented on `main`; process-model and isolated Modbus driver smoke tests recorded as passing; local end-to-end API/HMI/PostgreSQL validation remains a separate acceptance step.** |
 | 02 | Rockwell Micro850 / EtherNet/IP | Driver and integration code exist. |
 | 03 | CODESYS SoftPLC / OPC UA | Driver and PLC reference material exist. The committed ST files are reference material, not proof of a currently verified native project. |
 | 04 | ESP8266 IoT Edge / MQTT | MQTT integration and broker discovery code exist. |
@@ -52,9 +52,9 @@ See [the zone architecture and status register](docs/01-project/zone-architectur
 
 ## Water Tank simulator — separate demonstration
 
-The Python Water Tank process simulator models a tank, pump, valve and flow process over Modbus TCP. It is not part of the six-zone irrigation comparison. Preserve its process model and detailed HMI page; do not make the new Zone01 simulator depend on its registers, process state or commands.
+The Python Water Tank process simulator models a tank, pump, valve and flow process over Modbus TCP. It is not part of the six-zone irrigation comparison. Its current repository path, `simulators/python-modbus-zone01/`, is a legacy/misleading directory name; the contents are the Water Tank simulator and its learning workbench, not the Zone01 field device. Do not infer Zone01 identity from that folder name.
 
-On feature branch `feature/zone01-common-contract-finalization`, the Water Tank page now uses its own `js/water-tank.js`, `/api/water-tank` route and Modbus driver. Zone01 uses a separate Modbus TCP device simulator on port 1503, a Node.js Modbus client/driver, `js/zone01.js`, `/api/zone01`, and its own historian observations. Runtime validation is still pending.
+The Water Tank page uses its own `js/water-tank.js`, `/api/water-tank` route and Modbus driver. Its Python Modbus server listens on `127.0.0.1:1502` (Unit ID 1). Zone01 uses the JavaScript Modbus TCP device simulator at `server/simulators/modbus/zone01-device.js` on `127.0.0.1:1503` (Unit ID 1), its own Node.js client/driver, `js/zone01.js`, `/api/zone01`, and its own historian observations. These are separate processes, register maps and configuration namespaces.
 
 ## Technology stack
 
