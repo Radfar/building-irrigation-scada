@@ -1,14 +1,16 @@
-# Zone 01 — Modbus TCP Register Map
+# Water Tank — Modbus TCP Register Map
 
-**Document ID:** IWM-Z01-MODBUS-001  
+**Document ID:** IWM-WT-MODBUS-001  
 **Version:** 0.4  
 **Status:** Runtime integration implemented — local verification pending
 
+> **Legacy path and tag naming:** This file is stored under `simulators/python-modbus-zone01/`, and the register names retain a `Z01_` prefix from an earlier project iteration. This is the Python Water Tank register map, not the Water Tank irrigation interface. Zone01 uses the separate JavaScript device simulator and the map in `docs/04-interfaces/zone01-modbus-map.md`.
+
 ## 1. Purpose
 
-This document defines the Modbus TCP data interface for the Industrial Water Management testbed. The Python application simulates a water process and exposes commands, status, setpoints, and measurements to independent Modbus TCP clients, including the Node.js Web SCADA and Ignition.
+This document defines the Modbus TCP data interface for the separate Water Tank demonstration in the Industrial Water Management testbed. The Python application simulates a water process and exposes commands, status, setpoints, and measurements to independent Modbus TCP clients, including the dedicated Water Tank SCADA driver and learning clients.
 
-The register map is a protocol representation of the Zone 01 logical process model. It does not replace the common process contract.
+The register map is a protocol representation of the Water Tank logical process model. It does not replace the common process contract.
 
 ## 2. Connection parameters
 
@@ -151,7 +153,7 @@ Implemented:
 Pending local integration verification:
 1. Run the complete Python test suite after pulling the latest commits.
 2. Verify the live Modbus TCP process with a client.
-3. Confirm Node.js Web SCADA and Ignition interpret the same offsets, units, and signal semantics.
+3. Confirm the dedicated Water Tank SCADA driver and learning clients interpret the same offsets, units, and signal semantics. Do not use this map for Zone01.
 
 ## 11. Change control
 
