@@ -66,6 +66,8 @@ docs/
 Only create a folder when there is real material to place in it. Avoid empty folders and duplicate specifications.
 
 
-## Zone01 Modbus TCP map
+## Zone01 and Water Tank simulator documentation
 
-See [`04-interfaces/zone01-modbus-map.md`](04-interfaces/zone01-modbus-map.md) for the current simulator address map and command semantics.
+- Zone01 is the JavaScript irrigation simulator at `server/simulators/modbus/` (default Modbus TCP `127.0.0.1:1503`, Unit ID 1). Its interface is documented in [`04-interfaces/zone01-modbus-map.md`](04-interfaces/zone01-modbus-map.md).
+- The Python/PyModbus Water Tank simulator is a separate demonstration at the legacy path [`simulators/python-modbus-zone01/`](../simulators/python-modbus-zone01/). Despite the directory name, it is not Zone01. Its README and learning documents describe the tank/pump/valve process on `127.0.0.1:1502`, Unit ID 1.
+- Never use the Water Tank register map as the Zone01 Modbus map.
