@@ -134,13 +134,13 @@ let polling = false;
 const scaled = raw => raw / 10;
 function getObservations() {
   const map = {
-    T01_LEVEL: ["tankLevel", "%"],
-    P01_FLOW: ["flow", "L/min"],
-    P01_FREQUENCY: ["pumpFrequency", "Hz"],
-    P01_SPEED: ["pumpSpeed", "%"],
-    P01_RUN_FEEDBACK: ["runFeedback", ""],
-    P01_FAULT: ["pumpFault", ""],
-    V01_POSITION: ["valvePosition", "%"]
+    WT_TANK_LEVEL: ["tankLevel", "%"],
+    WT_FLOW: ["flow", "L/min"],
+    WT_PUMP_FREQUENCY: ["pumpFrequency", "Hz"],
+    WT_PUMP_SPEED: ["pumpSpeed", "%"],
+    WT_PUMP_RUN_FEEDBACK: ["runFeedback", ""],
+    WT_PUMP_FAULT: ["pumpFault", ""],
+    WT_VALVE_POSITION: ["valvePosition", "%"]
   };
   return Object.entries(map).map(([tagName, [key, engineeringUnit]]) => ({
     tagName,

@@ -24,7 +24,8 @@ Both migrations are safe to rerun and do not delete or rewrite historical rows. 
 
 ## Current tag coverage
 
-- Zone 01: `P01_FREQUENCY`, `P01_SPEED`, `P01_FLOW`, `P01_RUN_FEEDBACK`, `P01_FAULT`, `Z01_OPERATOR_STOP_LATCHED`, `T01_LEVEL`, and `V01_POSITION` (eight observations exposed by the Modbus driver).
+- Water Tank: `WT_TANK_LEVEL`, `WT_FLOW`, `WT_PUMP_FREQUENCY`, `WT_PUMP_SPEED`, `WT_PUMP_RUN_FEEDBACK`, `WT_PUMP_FAULT`, and `WT_VALVE_POSITION` (seven observations exposed by the independent Python Modbus driver). These tags use the `WT_` namespace and are not Zone 01 tags.
+- Zone 01: `Z01_MOISTURE`, `Z01_FLOW`, `Z01_VALVE`, and the `Z01_*` process/diagnostic observations exposed by the independent JavaScript Modbus driver.
 - Zone 02: all 17 names in the Micro850 driver's `READ_TAGS`.
 - Zone 03: `Z03_MOISTURE`, `Z03_FLOW`, `Z03_VALVE`, `Z03_FAULT`, and `Z03_AUTO`. Other GVL variables remain live-only until they are deliberately added to the registry and historian allow-list.
 - Zone 04: `Z04_MOISTURE` (validated MQTT measurement only). Simulated flow and valve outputs are not represented as physical measurements.
@@ -44,9 +45,7 @@ SELECT
 FROM tags t
 LEFT JOIN equipment e ON e.id = t.equipment_id
 LEFT JOIN tag_values tv ON tv.tag_id = t.id
-WHERE t.tag_name LIKE 'P01_%'
-   OR t.tag_name LIKE 'T01_%'
-   OR t.tag_name LIKE 'V01_%'
+WHERE t.tag_name LIKE 'WT_%'
    OR t.tag_name LIKE 'Z01_%'
    OR t.tag_name LIKE 'Z02_%'
    OR t.tag_name LIKE 'Z03_%'
