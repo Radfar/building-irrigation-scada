@@ -1,6 +1,6 @@
-# Modbus TCP Web Learning Workbench
+# Water Tank — Modbus TCP Web Learning Workbench
 
-**Purpose:** Learn Modbus TCP by observing and initiating real request/response exchanges with the Python Water Tank simulator.
+**Purpose:** Learn Modbus TCP by observing and initiating real request/response exchanges with the Python/PyModbus Water Tank simulator.
 
 ## System boundary
 
@@ -46,7 +46,7 @@ The simulator stores analog values as unsigned 16-bit integers. Its default scal
 
 ## Safe learning sequence
 
-1. Read a small range of coils and identify the AUTO, START, and STOP command bits.
+1. Read a small range of coils and identify the AUTO, START, and STOP command bits for the Water Tank process.
 2. Read discrete inputs and compare controller status with the process overview.
 3. Read input registers and decode the scaled process measurements.
 4. Read holding registers and inspect setpoint values.
@@ -54,4 +54,4 @@ The simulator stores analog values as unsigned 16-bit integers. Its default scal
 6. Use FC05 only with awareness that START and STOP alter the simulated process.
 7. Inspect transaction IDs, MBAP header fields, function codes, raw bytes, response time, and exception responses.
 
-This is a simulator and learning tool, not a safety-rated control system. Do not expose its write-capable web interface to untrusted networks.
+This is a Water Tank simulator and learning tool, not a safety-rated control system. Do not expose its write-capable web interface to untrusted networks.
