@@ -63,6 +63,12 @@ The zones are independent technology demonstrations inside one supervisory HMI. 
 
 ## 4. Protocol integration notes
 
+### Zone 01 — Modbus TCP / JavaScript irrigation simulator
+
+Zone01 is the moisture-based irrigation process in `server/simulators/modbus/zone01-process.js`, exposed by `server/simulators/modbus/zone01-device.js` on `127.0.0.1:1503` (Unit ID 1). The SCADA client is `server/drivers/modbus/zone01.js`; its API/HMI integration is `/api/zone01` and `js/zone01.js`. The Zone01 driver polls FC01–FC04 and uses FC05 for command-coil writes. The Python Water Tank simulator in the legacy `simulators/python-modbus-zone01/` directory is a separate demonstration on port 1502 and is not Zone01.
+
+Learning focus: Modbus TCP client/server roles, MBAP framing, function codes, zero-based offsets, register mapping, independent-client validation, transaction timing and packet capture. Use read-only independent clients first; test writes only after confirming the active map and command semantics.
+
 ### Zone 02 — EtherNet/IP / Rockwell Micro850
 
 - Driver uses the `st-ethernet-ip` Node.js library.
