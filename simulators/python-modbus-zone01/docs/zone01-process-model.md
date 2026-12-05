@@ -1,12 +1,12 @@
-# Zone 01 — Water Process Model
+# Water Tank — Process Model
 
-**Document ID:** IWM-Z01-PROC-001  
+**Document ID:** IWM-WT-PROC-001  
 **Version:** 0.1  
 **Status:** Process equations defined; Python process model implemented independently of Modbus
 
 ## 1. Purpose
 
-This document defines the first simulated process for Zone 01. A pump transfers water from an assumed source reservoir into a storage tank through a control valve. It supports PLC, SCADA, Modbus, and HMI development; it is not a hydraulic design or pump-selection calculation.
+This document defines the simulated Water Tank process. A pump transfers water from an assumed source reservoir into a storage tank through a control valve. It supports PLC, SCADA, Modbus, and HMI development; it is not a hydraulic design or pump-selection calculation.
 
 ## 2. Process arrangement
 
