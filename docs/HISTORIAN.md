@@ -4,14 +4,16 @@ The application uses the existing `tags` and `tag_values` tables. This service d
 
 ## Apply the registry migration
 
-Back up the database first, then apply both migrations in chronological order:
+Back up the database first, then apply the migrations in chronological order:
 
 ```bash
 psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-11-02_common_historian_registry.sql
 psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-11-03_zone01_modbus_historian.sql
+psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-12-03_zone01_irrigation_historian.sql
+psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-12-05_water_tank_tag_namespace.sql
 ```
 
-Both migrations are safe to rerun and do not delete or rewrite historical rows. The common registry migration registers Zone 02 observations, completes the Zone 05 registry, corrects Zone 05 tag ownership from `V-03` to `Z-05`, and aligns Zone 02/05 flow units with their driver contract (`gpm`). The Zone01 historian migration registers its irrigation-zone observations. The separate Water Tank integration has its own driver and is not the source of Zone01 historian values.
+These migrations are safe to rerun and do not delete or rewrite historical rows. The common registry migration registers Zone 02 observations, completes the Zone 05 registry, corrects Zone 05 tag ownership from `V-03` to `Z-05`, and aligns Zone 02/05 flow units with their driver contract (`gpm`). The Zone01 migrations register its independent irrigation-zone observations. The final migration renames the seven legacy Water Tank tags to the `WT_*` namespace in place, preserving their tag IDs and historical values. The Water Tank integration has its own driver and is not the source of Zone01 historian values.
 
 ## Sampling and quality
 
