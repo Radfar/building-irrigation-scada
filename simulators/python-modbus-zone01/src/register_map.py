@@ -21,7 +21,6 @@ class CoilAddress(IntEnum):
     Z01_START = 1
     Z01_STOP = 2
     Z01_FAULT_RESET = 3
-    Z01_REENABLE = 4
 
 
 class DiscreteInputAddress(IntEnum):
