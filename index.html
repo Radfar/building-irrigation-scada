@@ -2615,7 +2615,7 @@
         </footer>
         </div>
 
-        <!-- WATER TANK PAGE: independent legacy Python/Modbus simulator -->
+        <!-- WATER TANK PAGE: independent Python/Modbus process simulator -->
         <div id="water-tank-page" hidden>
             <div class="page-title">
                 <div>
@@ -2657,7 +2657,7 @@
                             <text class="schematic-label" x="405" y="48" text-anchor="middle">V-01 · OUTLET</text>
                             <text id="wt-schematic-valve" class="schematic-value" x="405" y="158" text-anchor="middle">--</text>
                             <text id="wt-schematic-flow" class="schematic-value" x="470" y="137" text-anchor="middle">-- L/min</text>
-                            <text class="schematic-caption" x="280" y="210" text-anchor="middle">Illustrative process schematic · live Zone 01 values</text>
+                            <text class="schematic-caption" x="280" y="210" text-anchor="middle">Illustrative Water Tank process schematic · live values</text>
                         </svg>
                     </div>
                 </div>
@@ -2669,7 +2669,7 @@
                     </div>
                     <div class="tank-level-reading"><strong id="wt-tank-level">--</strong><span> %</span></div>
                     <div class="tank-level-track"><span id="wt-tank-bar"></span></div>
-                    <div class="tank-level-caption">Live level measurement · Zone 01</div>
+                    <div class="tank-level-caption">Live Water Tank level measurement</div>
                 </div>
 
                 <div class="card">
@@ -2687,15 +2687,14 @@
                 </div>
 
                 <div class="card">
-                    <div class="section-head"><h3>Pump & Process Control</h3><span class="kpi-label">Zone 01 commands</span></div>
+                    <div class="section-head"><h3>Pump & Process Control</h3><span class="kpi-label">Water Tank commands</span></div>
                     <div class="detail-actions tank-actions">
-                        <button id="wt-btn-start" onclick="waterTankCommand('start')" disabled>▶ Start</button>
-                        <button id="wt-btn-stop" onclick="waterTankCommand('stop')" disabled>■ Stop</button>
+                        <button id="wt-btn-start" class="primary" onclick="waterTankCommand('start')" disabled>▶ START</button>
+                        <button id="wt-btn-stop" onclick="waterTankCommand('stop')" disabled>■ STOP</button>
                         <button id="wt-btn-mode" onclick="waterTankToggleMode()" disabled>--</button>
-                        <button id="wt-btn-reset" onclick="waterTankCommand('faultreset')" disabled>Fault reset</button>
-                        <button id="wt-btn-reenable" onclick="waterTankCommand('reenable')" disabled>Re-enable</button>
+                        <button id="wt-btn-reset" onclick="waterTankCommand('faultreset')" disabled>FAULT RESET</button>
                     </div>
-                    <p class="detail-hint">Commands are sent through the independent Water Tank REST endpoint to its Modbus TCP driver and Python process simulator. The Water Tank process remains separate from Zone 01.</p>
+                    <p class="detail-hint">START clears the latched operator STOP. In MANUAL, it also establishes run demand. In AUTO, tank-level hysteresis determines whether the pump resumes. STOP remains latched until the next START. Fault reset clears faults only; it does not release the STOP latch. Commands are sent through the Water Tank Modbus TCP driver.</p>
                 </div>
 
                 <div class="card">

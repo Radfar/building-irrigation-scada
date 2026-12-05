@@ -50,7 +50,7 @@ class ModbusWorker(QObject):
                 return
 
             responses = {
-                "coils": self.client.read_coils(0, count=5, device_id=self.unit_id),
+                "coils": self.client.read_coils(0, count=4, device_id=self.unit_id),
                 "discrete_inputs": self.client.read_discrete_inputs(0, count=14, device_id=self.unit_id),
                 "holding_registers": self.client.read_holding_registers(0, count=5, device_id=self.unit_id),
                 "input_registers": self.client.read_input_registers(0, count=6, device_id=self.unit_id),
@@ -65,7 +65,7 @@ class ModbusWorker(QObject):
                 self.log_message.emit("Modbus TCP communication established.")
 
             self.snapshot.emit({
-                "coils": responses["coils"].bits[:5],
+                "coils": responses["coils"].bits[:4],
                 "discrete_inputs": responses["discrete_inputs"].bits[:14],
                 "holding_registers": responses["holding_registers"].registers[:5],
                 "input_registers": responses["input_registers"].registers[:6],

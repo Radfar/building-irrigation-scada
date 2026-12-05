@@ -23,7 +23,7 @@ class SimulatorWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Industrial Water Management | Zone 01 Simulator")
+        self.setWindowTitle("Industrial Water Management | Water Tank Modbus Simulator")
         self.setMinimumSize(600, 440)
         available = self.screen().availableGeometry()
         self.resize(
@@ -62,7 +62,7 @@ class SimulatorWindow(QMainWindow):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        title = QLabel("ZONE 01  |  WATER TANK SIMULATOR")
+        title = QLabel("WATER TANK  |  MODBUS TCP SIMULATOR")
         title.setObjectName("pageTitle")
         header.addWidget(title)
         header.addStretch(1)
@@ -134,7 +134,7 @@ class SimulatorWindow(QMainWindow):
         self.auto_check = QCheckBox("AUTO mode (unchecked = MANUAL)")
         self.auto_check.toggled.connect(lambda checked: self.command_coil.emit(0, checked))
         control_layout.addWidget(self.auto_check, 0, 0, 1, 2)
-        command_specs = [("START", 1), ("STOP", 2), ("FAULT RESET", 3), ("RE-ENABLE", 4)]
+        command_specs = [("START", 1), ("STOP", 2), ("FAULT RESET", 3)]
         for index, (label, address) in enumerate(command_specs):
             button = QPushButton(label)
             button.clicked.connect(lambda _checked=False, a=address: self.command_coil.emit(a, True))

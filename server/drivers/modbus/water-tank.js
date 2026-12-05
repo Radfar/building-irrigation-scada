@@ -161,7 +161,7 @@ async function poll() {
   try {
     // Keep requests sequential on this TCP connection. Some Modbus TCP
     // servers do not reliably handle multiple outstanding requests per client.
-    const coils = await client.readBits(1, 0, 5);
+    const coils = await client.readBits(1, 0, 4);
     const discreteInputs = await client.readBits(2, 0, 14);
     const holding = await client.readRegisters(3, 0, 5);
     const input = await client.readRegisters(4, 0, 6);
@@ -223,9 +223,7 @@ async function command(name) {
     start: [1, true],
     stop: [2, true],
     faultreset: [3, true],
-    "fault-reset": [3, true],
-    reenable: [4, true],
-    "re-enable": [4, true]
+    "fault-reset": [3, true]
   };
   const action = commands[String(name || "").toLowerCase()];
   if (!action) {
