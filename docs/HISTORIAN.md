@@ -4,14 +4,16 @@ The application uses the existing `tags` and `tag_values` tables. This service d
 
 ## Apply the registry migration
 
-Back up the database first, then apply both migrations in chronological order:
+Back up the database first, then apply the migrations in chronological order:
 
 ```bash
 psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-11-02_common_historian_registry.sql
 psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-11-03_zone01_modbus_historian.sql
+psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-12-03_zone01_irrigation_historian.sql
+psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-12-05_water_tank_tag_namespace.sql
 ```
 
-Both migrations are safe to rerun and do not delete or rewrite historical rows. The common registry migration registers Zone 02 observations, completes the Zone 05 registry, corrects Zone 05 tag ownership from `V-03` to `Z-05`, and aligns Zone 02/05 flow units with their driver contract (`gpm`). The Zone01 historian migration registers its irrigation-zone observations. The separate Water Tank integration has its own driver and is not the source of Zone01 historian values.
+These migrations are safe to rerun and do not delete or rewrite historical rows. The common registry migration registers Zone 02 observations, completes the Zone 05 registry, corrects Zone 05 tag ownership from `V-03` to `Z-05`, and aligns Zone 02/05 flow units with their driver contract (`gpm`). The Zone01 migrations register its independent irrigation-zone observations. The final migration renames the seven legacy Water Tank tags to the `WT_*` namespace in place, preserving their tag IDs and historical values. The Water Tank integration has its own driver and is not the source of Zone01 historian values.
 
 ## Sampling and quality
 
@@ -24,7 +26,8 @@ Both migrations are safe to rerun and do not delete or rewrite historical rows. 
 
 ## Current tag coverage
 
-- Zone 01: `P01_FREQUENCY`, `P01_SPEED`, `P01_FLOW`, `P01_RUN_FEEDBACK`, `P01_FAULT`, `Z01_OPERATOR_STOP_LATCHED`, `T01_LEVEL`, and `V01_POSITION` (eight observations exposed by the Modbus driver).
+- Water Tank: `WT_TANK_LEVEL`, `WT_FLOW`, `WT_PUMP_FREQUENCY`, `WT_PUMP_SPEED`, `WT_PUMP_RUN_FEEDBACK`, `WT_PUMP_FAULT`, and `WT_VALVE_POSITION` (seven observations exposed by the independent Python Modbus driver). These tags use the `WT_` namespace and are not Zone 01 tags.
+- Zone 01: `Z01_MOISTURE`, `Z01_FLOW`, `Z01_VALVE`, and the `Z01_*` process/diagnostic observations exposed by the independent JavaScript Modbus driver.
 - Zone 02: all 17 names in the Micro850 driver's `READ_TAGS`.
 - Zone 03: `Z03_MOISTURE`, `Z03_FLOW`, `Z03_VALVE`, `Z03_FAULT`, and `Z03_AUTO`. Other GVL variables remain live-only until they are deliberately added to the registry and historian allow-list.
 - Zone 04: `Z04_MOISTURE` (validated MQTT measurement only). Simulated flow and valve outputs are not represented as physical measurements.
@@ -44,9 +47,7 @@ SELECT
 FROM tags t
 LEFT JOIN equipment e ON e.id = t.equipment_id
 LEFT JOIN tag_values tv ON tv.tag_id = t.id
-WHERE t.tag_name LIKE 'P01_%'
-   OR t.tag_name LIKE 'T01_%'
-   OR t.tag_name LIKE 'V01_%'
+WHERE t.tag_name LIKE 'WT_%'
    OR t.tag_name LIKE 'Z01_%'
    OR t.tag_name LIKE 'Z02_%'
    OR t.tag_name LIKE 'Z03_%'
