@@ -4,6 +4,8 @@ This directory contains test procedures and execution records. A test record mus
 
 ## Current records
 
+- [Zone01 process-model and Modbus driver unit/smoke tests](zone01-process-unit-tests.md) cover the JavaScript irrigation simulator at port 1503. They do not test the separate Python Water Tank simulator.
+
 - [Zone01 process-model unit tests](zone01-process-unit-tests.md) — six automated tests passed in an isolated review harness; does not verify Modbus TCP, API, HMI or historian integration.
 - [Zone02 moisture-control validation](zone02-moisture-control-validation.md) — evidence for the documented Micro850/simulator setup only.
 

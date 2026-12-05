@@ -182,7 +182,7 @@ For each implemented signal, verify:
 
 This draft is based on the CODESYS `FB_IrrigationZone` interface in the Testbed repository's `docs/canonical-irrigation-zone-logic.md`, observed tag names in the Web SCADA repository and the user's PostgreSQL query results.
 
-The catalogue is not yet verified against every PLC project, backend driver, API response, HMI binding or database migration. No controller or protocol selection is implied.
+The catalogue is not yet verified against every PLC project, backend driver, API response, HMI binding or database migration. The Python/PyModbus Water Tank simulator is a separate tank-level demonstration and is not the Zone01 implementation. No controller or protocol selection is implied.
 
 ## 12. Revision history
 

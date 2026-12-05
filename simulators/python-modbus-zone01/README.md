@@ -1,62 +1,66 @@
-# Zone 01 Python Modbus Simulator (Web SCADA Integration Copy)
+# Python Modbus TCP Water Tank Simulator
 
-> **Canonical source:** [Radfar/industrial-water-modbus-simulator](https://github.com/Radfar/industrial-water-modbus-simulator), commit [`471099473e5997e84347137b5fcb6d379c4f42b5`](https://github.com/Radfar/industrial-water-modbus-simulator/commit/471099473e5997e84347137b5fcb6d379c4f42b5). This directory is a version-pinned integration copy. Develop simulator logic in the standalone repository first, then synchronize this copy deliberately. Do not edit both copies independently.
+> **Important naming note:** This directory is retained at the legacy path `simulators/python-modbus-zone01/` for repository compatibility. Its contents implement the **separate Water Tank demonstration**, not six-zone Zone01. Zone01 is the JavaScript moisture-based irrigation simulator at `server/simulators/modbus/zone01-device.js` and `zone01-process.js`, default Modbus TCP endpoint `127.0.0.1:1503`, Unit ID 1.
 
-A Python-based Modbus TCP device and water-process simulator for the Industrial Water Management testbed.
+> **Canonical source:** [Radfar/industrial-water-modbus-simulator](https://github.com/Radfar/industrial-water-modbus-simulator). This directory is an integration copy of that standalone Python/PyModbus Water Tank project. Develop the Water Tank implementation in its canonical repository first, then synchronize this copy deliberately. Do not edit both copies independently.
 
-Zone 01 models a pump transferring water through a control valve into a storage tank. The simulated field device exposes commands, setpoints, status, and process measurements to independent clients such as the Node.js Web SCADA and Ignition.
+## Purpose and process
 
-## Current status
+The Python application simulates a pump transferring water through a control valve into a storage tank. It exposes commands, setpoints, controller status and process measurements over Modbus TCP to independent clients, including the dedicated Water Tank SCADA driver and the optional learning workbench.
 
-- **Milestone 1 — Register map:** complete.
-- **Milestone 2 — Modbus TCP server:** implemented and locally verified.
-- **Milestone 3 — Process and control integration:** implemented in the repository; the 62-test unit suite, Modbus TCP client check, and live process check have passed in the standalone repository.
+It is not the moisture-based irrigation process used by Zone01, and its tank-level setpoints, process state, commands and register map must not be used as Zone01 data.
 
-The 500 ms nominal runtime scan connects the command processor, water-process model, and Modbus memory. START, STOP, and FAULT_RESET are momentary requests consumed by the runtime. AUTO is a maintained mode selection. STOP sets a controller-owned operator-stop latch; a subsequent START clears the latch and establishes demand according to the selected mode.
+## System boundary
 
 ```mermaid
-
 flowchart TD
-    A["Python Process Model"] --> B["PyModbus TCP Server"]
-    B -->|"Modbus TCP :1502"| C["Node.js Modbus Client"]
-    B -->|"Modbus TCP :1502"| D["PySide6 Desktop GUI"]
-    C --> E["Express Backend"]
-    E -->|"REST API"| F["Browser GUI"]
-    E -->|"WebSocket Telemetry"| F
+    A["Python Water Tank process model and command processor"] --> B["PyModbus TCP server"]
+    B -->|"Modbus TCP :1502 / Unit ID 1"| C["Water Tank SCADA Modbus client"]
+    B -->|"Modbus TCP :1502 / Unit ID 1"| D["PySide6 desktop GUI"]
+    C --> E["Node.js / Express Water Tank API"]
+    E --> F["Water Tank HMI page"]
+    G["Zone01 JavaScript irrigation simulator :1503"] --- H["Separate Zone01 Modbus SCADA driver"]
 ```
 
-## Documentation
+The Python server and its clients are independent from the Zone01 JavaScript server and client. Do not start both simulators on the same TCP port.
 
-- [Zone 01 Modbus TCP Register Map](docs/modbus-register-map.md)
-- [Zone 01 Water Process Model](docs/zone01-process-model.md)
-- [Zone 01 Control Logic](docs/zone01-control-logic.md)
+## Current implementation
+
+- Python process model, command processor, Modbus register map and PyModbus server.
+- PySide6 desktop GUI for process operation and Modbus monitoring.
+- Node.js web learning workbench under `web/`, using the built-in `net` module to construct and inspect Modbus TCP requests.
+- Default Python server endpoint: `127.0.0.1:1502`, Unit ID `1`.
+- Default web workbench endpoint: `127.0.0.1:3000` (change with `WEB_PORT` if the main SCADA is already using that port).
+
+The Python simulator's register names retain the historical `Z01_` prefix in this copy. That naming is a legacy artifact and does **not** make this process Zone01 or align its register map with the Zone01 irrigation map.
 
 ## Requirements
 
-- Python 3.15.2 (initial development environment)
-- PyModbus 3.16.1
-- PySide6 (desktop GUI)
+- Python 3.15.2 (initial development environment; use the version validated by the canonical project if it differs).
+- PyModbus 3.16.1.
+- PySide6 for the desktop GUI.
 
 ## Setup
 
-Clone the repository and open a terminal in its root directory.
-
-Create and activate a virtual environment:
+From this directory:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
-
-```powershell
 python -m pip install -r requirements.txt
 ```
 
-## Run the simulator GUI
+## Run the Python Water Tank server
 
-The PySide6 desktop GUI can start and stop the Python Modbus server, monitor the live process over Modbus TCP, display process measurements and status, and write operator commands and setpoints.
+From this directory, with the virtual environment active:
+
+```powershell
+python -m src.main
+```
+
+The server listens on `127.0.0.1:1502`, Unit ID `1`. The runtime executes a nominal 500 ms scan. Press Ctrl+C to stop.
+
+## Run the desktop GUI
 
 From this directory, with the virtual environment active:
 
@@ -64,109 +68,52 @@ From this directory, with the virtual environment active:
 python -m gui.main
 ```
 
-Use **Start Simulator** to launch the server as a child process. The GUI then connects to `127.0.0.1:1502` as Unit ID 1. Use **Stop Simulator** to terminate the child process. Closing the GUI also requests simulator shutdown.
+Use **Start Simulator** to launch the Python server as a child process. The GUI connects to `127.0.0.1:1502`, Unit ID 1, as a Modbus TCP client. It does not access or duplicate the process model directly.
 
-The GUI is a Modbus TCP client. It does not access or duplicate the process model directly. The Web SCADA remains an independent Modbus TCP client of the same simulator.
+## Run the Node.js Modbus learning workbench
 
-The GUI polls the four Modbus data areas every 500 ms. Commands are written to the documented coil offsets, and setpoints are written to holding registers using the ×10 scaling convention. A successful write indicates Modbus write acceptance; observe status and process feedback to confirm the simulated response.
-
-## Run the simulator
-
-From the repository root, with the virtual environment active:
+Start the Python server in Terminal 1. In Terminal 2:
 
 ```powershell
-python -m src.main
+cd web
+npm install
+$env:WEB_PORT = "3001"
+npm start
 ```
 
-The Modbus TCP server listens on `127.0.0.1:1502`, Unit ID `1`. The Zone 01 runtime starts with it and executes a nominal 500 ms scan. Press Ctrl+C to stop.
+Open `http://127.0.0.1:3001`. The workbench connects to the Python server at `127.0.0.1:1502`, Unit ID 1, by default. See [the web workbench guide](web/README.md) and [Modbus TCP learning guide](docs/modbus-web-learning-guide.md).
 
-## Verify Modbus TCP communication
+## Verify communication and tests
 
-Start the simulator in one terminal. In a second VS Code terminal, activate the same virtual environment and run:
+With the Python server running, the standalone Modbus client check can be executed from this directory:
 
 ```powershell
 python -m src.client_check
 ```
 
-The client check reads all four Modbus data areas, toggles the AUTO coil and restores it, then changes the pump-speed setpoint by one register count (0.1 Hz) and restores the original value.
-
-**Important:** the client check is a communication/write test, not a process-control test. It toggles AUTO and changes a setpoint; it does not issue START.
-
-## Run automated tests
-
-With the virtual environment active:
+Run the unit tests:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-The suite covers:
-- Register-map definitions and scaling.
-- Modbus device configuration and access permissions.
-- Water-process model calculations.
-- Manual/automatic command processing, interlocks, and fault handling.
-- Runtime integration, command consumption, status publication, and setpoint validation.
+The test suite covers register-map definitions and scaling, device configuration and access permissions, water-process calculations, manual/automatic command processing, interlocks, fault handling and runtime integration. Unit tests do not require a live Modbus server.
 
-These unit tests do not require a running Modbus server.
+## Process model and limitations
 
-## Initial values
-
-| Signal | Initial value |
-|---|---:|
-| External permissive | True |
-| Tank level | 75.0% |
-| Pump speed setpoint | 45.0 Hz |
-| Valve position setpoint | 100.0% |
-| Low-flow setpoint | 5.0 L/min |
-| Tank low threshold | 20.0% |
-| Tank high threshold | 90.0% |
-
-These are simulation startup defaults, not validated operating recommendations.
-
-## Project structure
-
-```text
-industrial-water-modbus-simulator/
-├── docs/
-│   ├── modbus-register-map.md
-│   ├── zone01-control-logic.md
-│   └── zone01-process-model.md
-├── src/
-│   ├── __init__.py
-│   ├── client_check.py
-│   ├── command_processor.py
-│   ├── main.py
-│   ├── modbus_server.py
-│   ├── process_model.py
-│   ├── register_map.py
-│   └── runtime.py
-├── tests/
-│   ├── __init__.py
-│   ├── test_command_processor.py
-│   ├── test_process_model.py
-│   ├── test_register_map.py
-│   ├── test_runtime.py
-│   └── test_server.py
-├── requirements.txt
-└── README.md
-```
-
-## Development roadmap
-
-1. Register map and Modbus TCP server — implemented.
-2. Standalone water-process model — implemented.
-3. Standalone command processor — implemented.
-4. Runtime integration and dynamic Modbus updates — implemented; local verification pending.
-5. Verify live Modbus behavior with a client.
-6. Connect the simulator to the Node.js Web SCADA and Ignition as independent Modbus TCP clients.
-7. Provide a PySide6 desktop GUI for local simulator operation and Modbus monitoring — initial implementation added; local GUI validation pending.\n8. Expand the process model with additional equipment behavior and diagnostics as the testbed evolves.
-
-## Engineering notes
-
-- The process model is independent of PyModbus and the command processor.
-- The current pump model is linear and does not include a hydraulic pump curve, VFD acceleration/deceleration ramp, or tank outflow.
-- RUNNING is a controller decision. RUN_FEEDBACK is derived from the simulated pump frequency and is not independent physical feedback.
-- The current register map has no external pump-fault input. The pump-fault latch is available for future integration.
+- The process models a pump, valve, flow measurement and storage-tank level.
+- The pump/flow model is a simplified linear approximation, not a hydraulic pump/system curve.
+- No tank outflow, source-low protection, VFD ramp or independent physical run feedback is modelled.
+- RUNNING is a controller decision. RUN_FEEDBACK is derived from simulated pump frequency and is not independent physical feedback.
 - Analog values use unsigned 16-bit registers with a default scale factor of 10.
-- Modbus addresses in software are zero-based PDU offsets.
-- The server binds to loopback by default. Do not expose this development simulator to an untrusted network.
+- Modbus addresses are zero-based PDU offsets.
+- The server binds to loopback by default. Do not expose this development simulator or its write-capable GUI to an untrusted network.
+
+## Project boundary
+
+| System | Process | Implementation | Default endpoint |
+|---|---|---|---|
+| Zone01 | Moisture-based irrigation zone | JavaScript process + Modbus device server | `127.0.0.1:1503`, Unit ID 1 |
+| Water Tank | Pump / valve / storage tank | Python process + PyModbus server | `127.0.0.1:1502`, Unit ID 1 |
+
+The two rows are separate demonstrations. A test of this Python Water Tank simulator does not verify Zone01.

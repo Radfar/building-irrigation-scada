@@ -11,7 +11,7 @@ psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/
 psql -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -f database/migrations/2026-11-03_zone01_modbus_historian.sql
 ```
 
-Both migrations are safe to rerun and do not delete or rewrite historical rows. The common registry migration registers Zone 02 observations, completes the Zone 05 registry, corrects Zone 05 tag ownership from `V-03` to `Z-05`, and aligns Zone 02/05 flow units with their driver contract (`gpm`). The Zone 01 migration registers its eight pump, tank and valve observations, including `Z01_OPERATOR_STOP_LATCHED`.
+Both migrations are safe to rerun and do not delete or rewrite historical rows. The common registry migration registers Zone 02 observations, completes the Zone 05 registry, corrects Zone 05 tag ownership from `V-03` to `Z-05`, and aligns Zone 02/05 flow units with their driver contract (`gpm`). The Zone01 historian migration registers its irrigation-zone observations. The separate Water Tank integration has its own driver and is not the source of Zone01 historian values.
 
 ## Sampling and quality
 

@@ -13,6 +13,10 @@
 
 Addresses below are **zero-based protocol offsets**. When using software that displays 1-based reference numbers, add the relevant reference prefix (for example, coil offset 0 is displayed as 00001).
 
+## System boundary
+
+This map belongs only to the JavaScript moisture-based Zone01 device at `server/simulators/modbus/zone01-device.js` (`127.0.0.1:1503`, Unit ID 1). It does not describe the Python Water Tank simulator. The latter is stored under the legacy `simulators/python-modbus-zone01/` directory and uses a separate register map on port 1502.
+
 ## Coils — Function Code 01 read / 05 write
 
 | Offset | Signal | Type | Read/write semantics |

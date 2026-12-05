@@ -4,12 +4,12 @@
 |---|---|
 | Project | Industrial Water Management |
 | Document type | Project architecture/status register |
-| Baseline commit | `56bbcb6445e591a7d17243371a95692650f556a3` |
-| Status | Working architecture baseline; implementation status must be refreshed as code changes |
+| Baseline commit | `5bcd1c7bb3d6dea3c72f5e691535602e43fc36f7` |
+| Status | Working architecture baseline; runtime acceptance status must be refreshed when new evidence is recorded |
 
 ## 1. Purpose
 
-This document records the intended six-zone structure and distinguishes it from what exists in the repository at the stated baseline. It is a project architecture register, not proof that all six zones are operational.
+This register defines the six-zone target, identifies the current implementation boundaries, and distinguishes source-code presence from verified runtime behavior. It is not proof that every zone is commissioned or operational.
 
 ## 2. Common platform
 
@@ -23,53 +23,60 @@ The common platform consists of:
 
 The browser HMI communicates with the backend API. Industrial protocols are handled by server-side drivers; the browser is not a PLC protocol client.
 
-## 3. Six-zone target and baseline status
+## 3. Six-zone target and repository status
 
-| Zone | Intended role | Target technology / interface | Repository evidence at baseline | Status |
+| Zone | Intended role | Technology / interface | Current repository evidence | Status |
 |---|---|---|---|---|
-| Zone01 | Common irrigation-zone process, independently simulated | Independent Modbus TCP device simulator / Node.js Modbus client | `server/simulators/modbus/zone01-device.js`; `server/drivers/modbus/zone01.js`; `js/zone01.js`; `/api/zone01`; common historian observations | Implemented on feature branch; process-model unit tests pass; Modbus/API/HMI runtime and historian validation pending |
-| Zone02 | PLC-based irrigation zone | Rockwell Micro850 / EtherNet/IP | `server/drivers/micro800/zone02.js`; CCW-related test assets | Driver code present; runtime verification is environment-dependent |
-| Zone03 | SoftPLC irrigation zone | CODESYS / OPC UA | `server/opcua.js`; `PLC/Codesys/Zone03/` reference sources | Integration code and reference sources present; committed ST is not proof of a verified native CODESYS project |
-| Zone04 | Edge/IoT irrigation telemetry | ESP8266 / MQTT | `server/mqtt.js`, `server/zone04.js`, broker discovery note | Integration code present; physical sensor/actuator scope must be described accurately |
-| Zone05 | Building automation protocol zone | BACnet/IP | `server/drivers/bacnet/zone05.js`; `simulators/bacnet-zone05/` | Driver and simulator code present |
-| Zone06 | CompactLogix-based irrigation zone | CompactLogix 5380 / FTDS and Logix Echo | No Zone06 implementation path is present in this repository baseline | Planned; implementation not present |
+| Zone01 | Common irrigation-zone process, independently simulated | JavaScript process simulator / Modbus TCP device server and Node.js Modbus TCP client | `server/simulators/modbus/zone01-process.js`; `server/simulators/modbus/zone01-device.js`; `server/drivers/modbus/zone01.js`; `js/zone01.js`; `/api/zone01` | Implemented. Process unit tests and isolated Modbus device/driver smoke tests are recorded as passing. Local full-stack API/HMI and PostgreSQL historian acceptance remains to be evidenced. |
+| Zone02 | PLC-based irrigation zone | Rockwell Micro850 / EtherNet/IP | `server/drivers/micro800/zone02.js`; CCW-related test assets | Driver code present; runtime verification is environment-dependent. |
+| Zone03 | SoftPLC irrigation zone | CODESYS / OPC UA | `server/opcua.js`; `PLC/Codesys/Zone03/` reference sources | Integration code and reference sources present; committed ST is not proof of a verified native CODESYS project. |
+| Zone04 | Edge/IoT irrigation telemetry | ESP8266 / MQTT | `server/mqtt.js`, `server/zone04.js`, broker discovery note | Integration code present; physical sensor/actuator scope must be described accurately. |
+| Zone05 | Building automation protocol zone | BACnet/IP | `server/drivers/bacnet/zone05.js`; `simulators/bacnet-zone05/` | Driver and simulator code present. |
+| Zone06 | CompactLogix-based irrigation zone | CompactLogix 5380 / FTDS and Logix Echo | No Zone06 implementation path is present in this repository baseline | Planned; implementation not present. |
 
 "Code present" is not equivalent to a successful live connection, complete process implementation or verified acceptance test. Refer to the relevant test records and runtime evidence.
 
-## 4. Water Tank simulator boundary
+## 4. Zone01 and Water Tank are separate systems
 
-The Water Tank process simulator is a separate demonstration. It models tank level, pump, valve and flow behavior and must remain independent of the common irrigation-zone process model.
+### Zone01 — common irrigation-zone process
 
-At the original baseline commit, the separation was incomplete. The feature branch now implements the separation:
+Zone01 is the moisture-based irrigation implementation used in the six-zone comparison.
 
-- Zone01 now uses an independent Modbus TCP device simulator on port 1503 (`server/simulators/modbus/zone01-device.js`) and its own Modbus TCP client/driver (`server/drivers/modbus/zone01.js`), plus `js/zone01.js` and `/api/zone01`.
-- The Water Tank uses `server/drivers/modbus/water-tank.js`, `js/water-tank.js` and `/api/water-tank`.
-- Zone01 uses a separate Modbus TCP endpoint (default port 1503); the Water Tank retains its own endpoint (default port 1502). Zone01 does not read or write Water Tank registers or process state.
-- Configuration is isolated: the Zone01 simulator binds with `ZONE01_MODBUS_BIND_HOST` (default `127.0.0.1`), while its SCADA client connects using `ZONE01_MODBUS_HOST`, `ZONE01_MODBUS_PORT`, `ZONE01_MODBUS_UNIT_ID` and `ZONE01_MODBUS_POLL_MS`. Water Tank uses the corresponding `WATER_TANK_MODBUS_*` variables, including `WATER_TANK_MODBUS_TIMEOUT_MS`. Move any existing Water Tank-specific `ZONE01_MODBUS_*` entries in a local `.env` file to the `WATER_TANK_MODBUS_*` names.
-- The previous `server/drivers/modbus/zone01.js` path has been retired.
-- The Water Tank Python simulator itself has not been modified. It still requires its own process to be running for live values.
+- Process model: `server/simulators/modbus/zone01-process.js`.
+- Modbus TCP device server: `server/simulators/modbus/zone01-device.js`.
+- Default endpoint: `127.0.0.1:1503`, Unit ID `1`.
+- SCADA client/driver: `server/drivers/modbus/zone01.js`.
+- HMI/API integration: `js/zone01.js` and `/api/zone01`.
+- Expected Modbus reads in the SCADA driver: FC01 (offset 0, quantity 5), FC02 (offset 0, quantity 14), FC03 (offset 0, quantity 3), and FC04 (offset 0, quantity 5). Writes use FC05 for command coils.
+- Zone01 has its own process state, device endpoint, driver configuration and historian mapping.
 
-The separation is implemented in the feature branch. Independence must still be confirmed in the local runtime test.
+The JavaScript simulator is the Zone01 field-device endpoint. It is not the Python tank simulator.
 
-The intended end state is:
-- Zone01 has its own process model, simulator, driver, normalized tags and historian mapping.
-- Water Tank retains its existing detailed HMI and simulator behavior as a standalone demonstration.
-- A failure or restart of either simulator does not affect the other.
+### Water Tank — separate Python Modbus demonstration
+
+The Python/PyModbus Water Tank simulator models a pump transferring water through a valve into a storage tank. It is not a six-zone irrigation controller and is not the Zone01 process model.
+
+- Legacy repository path: `simulators/python-modbus-zone01/`. The directory name is misleading and retained for path compatibility; its contents are the Water Tank simulator and learning workbench.
+- Python Modbus TCP server default endpoint: `127.0.0.1:1502`, Unit ID `1`.
+- Water Tank SCADA driver: `server/drivers/modbus/water-tank.js`.
+- Water Tank HMI/API: `js/water-tank.js` and `/api/water-tank`.
+- Water Tank configuration uses `WATER_TANK_MODBUS_*` variables. Zone01 uses `ZONE01_MODBUS_*` variables.
+
+Do not connect a Zone01 client to port 1502 or interpret the Python Water Tank register map as the Zone01 interface. Do not make either simulator depend on the other's process state, registers or commands.
+
+### Separation acceptance
+
+A failure or restart of either simulator should not stop the other. Confirm this in the local environment by running each server independently, checking its endpoint and source identity, and observing that the other endpoint remains available. Do not claim this failure-isolation test has passed until it is executed and recorded.
 
 ## 5. Common irrigation-zone behavior
 
-Zone01 is intended to implement the same vendor-neutral irrigation-zone process behavior used for comparison with Zones02 and 03, but through its own simulator and adapter.
+Zone01 implements the moisture-based common irrigation process using low/high moisture hysteresis, a maintained operator STOP latch, manual demand, permissives and simulated flow/valve/moisture response.
 
-The current common FDS and ICD are drafts. Revision 0.2 records the project decision that STOP is a latched operator inhibit in AUTO and MANUAL, cleared only by START. The other unresolved items remain:
-- Auto/Manual transition behavior;
-- low-flow diagnostic versus trip behavior;
-- canonical flow unit and conversion policy;
-- exact distinction among Commanded, Running and Run Feedback;
-- fault reset behavior and communication-loss response.
+The common FDS and ICD remain drafts. Revision 0.2 records the project decision that STOP is a latched operator inhibit in AUTO and MANUAL, cleared only by START. Remaining review items include low-flow diagnostic versus trip policy, canonical flow units, the distinction among Commanded/Running/Run Feedback, and cross-zone reconciliation of mode transitions, fault reset and communication-loss behavior.
 
-The Zone01 implementation uses low/high moisture hysteresis, a maintained operator STOP latch, manual demand, permissives and simulated flow/valve/moisture response. It is not copied from the old tank simulator. The common FDS/ICD remain draft documents pending review and comparison with Zones02/03.
+The Python Water Tank process uses tank-level hysteresis and pump/valve process behavior. That behavior is specific to the Water Tank demonstration and must not be presented as the Zone01 moisture-control logic.
 
-## 6. Standard operator card
+## 6. Standard Zone01 operator card
 
 The standard Zone01 overview card exposes only:
 
@@ -77,13 +84,11 @@ The standard Zone01 overview card exposes only:
 - **START** — request start;
 - **STOP** — request stop.
 
-Do not place engineering simulation parameters, fault injection, diagnostic reset or detailed tuning controls on the standard overview card. If needed, keep them in a separate engineering/diagnostic view with clear access and simulation labeling.
+Engineering simulation parameters, fault injection, diagnostic reset and detailed tuning controls belong in a separate engineering/diagnostic view with clear access and simulation labeling.
 
-The card must distinguish command request from controller/simulator state and process feedback. It must also show unavailable or stale data as such rather than presenting it as valid zero.
+The card must distinguish command request from controller/simulator state and process feedback. It must show unavailable or stale data as such rather than presenting it as valid zero.
 
 ## 7. Project sequence
-
-The agreed high-level sequence is:
 
 1. Complete and verify the six-zone integration baseline.
 2. Mature the Web SCADA/HMI and common data model.
