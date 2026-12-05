@@ -12,7 +12,7 @@ This document defines the simulated Water Tank process. A pump transfers water f
 
 Water source → P-01 pump/VFD → FT-01 flow measurement → XV-01 control valve → storage tank with LT-01 level measurement.
 
-The source reservoir is assumed to have sufficient water. Source-low protection is not modelled because the current Zone 01 register map has no source-level measurement.
+The source reservoir is assumed to have sufficient water. Source-low protection is not modelled because the current Water Tank register map has no source-level measurement.
 
 ## 3. Model parameters
 
@@ -65,7 +65,7 @@ This is an illustrative linear indication, not an electrical motor model.
 
 ## 6. Python interface
 
-WaterProcessModel.step() accepts pump_running, pump_frequency_setpoint_hz, valve_position_setpoint_percent, and elapsed_seconds.
+`WaterProcessModel.step()` accepts pump_running, pump_frequency_setpoint_hz, valve_position_setpoint_percent, and elapsed_seconds.
 
 It returns an immutable ProcessMeasurements snapshot containing tank level, flow, pump frequency, pump speed, valve position, and pump current.
 
