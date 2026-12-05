@@ -4,7 +4,7 @@
 **Version:** 0.4  
 **Status:** Runtime integration implemented — local verification pending
 
-> **Legacy path and tag naming:** This file is stored under `simulators/python-modbus-zone01/`, and the register names retain a `Z01_` prefix from an earlier project iteration. This is the Python Water Tank register map, not the Water Tank irrigation interface. Zone01 uses the separate JavaScript device simulator and the map in `docs/04-interfaces/zone01-modbus-map.md`.
+> **Legacy path and tag naming:** This file is stored under `simulators/python-modbus-zone01/`, and the register names retain a `Z01_` prefix from an earlier project iteration. This is the Python Water Tank register map, not the Zone01 irrigation interface. Zone01 uses the separate JavaScript device simulator and the map in `docs/04-interfaces/zone01-modbus-map.md`.
 
 ## 1. Purpose
 
@@ -122,14 +122,14 @@ Each analog value occupies one 16-bit unsigned register. For the default scale f
 
 The protocol register contains only the scaled number. Signal name, engineering unit, description, and quality must be maintained in the client-side tag mapping/documentation.
 
-## 9. Canonical model and Zone 01 extensions
+## 9. Water Tank signals and legacy naming
 
 The map preserves command/status/feedback separation:
 
 - Commands: `AUTO`, `START`, `STOP`, and `FAULT_RESET`.
 - Status and diagnostics: `RUN_FEEDBACK`, `RUNNING`, `FAULT`, `PERMISSIVE`, `MANUAL`, `AUTO_ACTIVE`, `FLOW_OK`, `LOW_FLOW`, `PROCESS_OK`, and `OPERATOR_STOP_LATCHED`.
 - Process values: `FLOW` and `VALVE`.
-- Zone 01 extensions: tank level, pump speed/frequency/current, pump fault, tank alarms, and equipment setpoints.
+- Water Tank extensions: tank level, pump speed/frequency/current, pump fault, tank alarms, and equipment setpoints.
 
 Moisture setpoints are not included because this Zone 01 process models tank level rather than a soil-moisture loop.
 
