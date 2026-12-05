@@ -1,12 +1,12 @@
-# Zone 01 — Control Logic
+# Water Tank — Control Logic
 
-**Document ID:** IWM-Z01-CTRL-001  
+**Document ID:** IWM-WT-CTRL-001  
 **Version:** 0.2  
 **Status:** Integrated runtime implemented — local verification pending
 
 ## 1. Purpose
 
-This document defines the first-pass command and status behavior for the Zone 01 simulated water-filling process. The Python command processor is a software reference implementation for later comparison with PLC implementations.
+This document defines the first-pass command and status behavior for the Water Tank simulated water-filling process. The Python command processor is the software control implementation for this standalone Water Tank demonstration. It is not the Zone01 irrigation controller.
 
 It is not a safety-rated control design and must not be used as a substitute for a site-specific risk assessment or validated machine-control system.
 
